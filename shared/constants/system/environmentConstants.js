@@ -1,3 +1,5 @@
+// TODO PROBABLY DELETE
+
 const IS_DEVELOPMENT =
   (typeof process !== "undefined" && process.env.NODE_ENV === "development") ||
   (typeof window !== "undefined" &&
