@@ -15,8 +15,8 @@ const EXPENSE_KEYS = {
 };
 
 const GROUP_KEYS = {
-  NAME: "groupName",
-  CURRENCY: "groupCurrency",
+  NAME: "name",
+  CURRENCY: "currency",
 };
 
 const SETTLEMENT_KEYS = {
