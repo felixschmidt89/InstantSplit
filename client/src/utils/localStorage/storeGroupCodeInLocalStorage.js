@@ -8,6 +8,7 @@ import setLocalStorageKey from "./setLocalStorageKey.js";
 const { LOG_ERROR } = LOG_LEVELS;
 
 const storeGroupCodeInLocalStorage = (groupCode) => {
+  // TODO: Add groupcode undefined validiation and error handling
   try {
     const storedGroupCodes = getStoredGroupCodesFromLocalStorage();
 

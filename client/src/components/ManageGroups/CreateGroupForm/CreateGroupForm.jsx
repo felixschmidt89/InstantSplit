@@ -1,84 +1,59 @@
 import { useState, useEffect, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-import { useGroupContext } from "../../../context/GroupContext.jsx";
-import { useGlobalError } from "../../../context/ErrorContext.jsx";
-import NAV_LINKS from "../../../constants/clientRouteLinks.js";
 import STYLES from "../../../constants/stylesConstants.jsx";
-import createGroup from "../../../api/groups/createGroup.js";
-import setActiveGroupCodeInLocalStorage from "../../../utils/localStorage/setActiveGroupCodeInLocalStorage.js";
-import setPreviousRouteInLocalStorage from "../../../utils/localStorage/setPreviousRouteInLocalStorage.js";
-import storeGroupCodeInLocalStorage from "../../../utils/localStorage/storeGroupCodeInLocalStorage.js";
-import debugLog from "../../../../../shared/utils/debug/debugLog.js";
 import FormSubmitButton from "../../FormSubmitButton/FormSubmitButton.jsx";
 import styles from "./CreateGroupForm.module.css";
 import replaceSlashesWithDashes from "../../../../../shared/utils/strings/replaceSlashesWithDashes.js";
+import useCreateGroup from "../../../hooks/groups/useCreateGroup.jsx";
 
-const { MEMBERS } = NAV_LINKS;
 const { plusFormSubmitButtonStyles } = STYLES;
 
-const CreateGroupForm = ({ shouldSkipInitialFocus = false }) => {
-  const navigate = useNavigate();
+const CreateGroupForm = ({ autoFocus = true }) => {
   const { pathname } = useLocation();
   const { t } = useTranslation();
-  const groupNameInputRef = useRef(null);
+  const inputRef = useRef(null);
 
-  const { showError } = useGlobalError();
-  const { setActiveGroupCode } = useGroupContext();
+  const { handleCreate, isLoading } = useCreateGroup();
+  const [name, setName] = useState("");
 
-  const [draftGroupName, setDraftGroupName] = useState("");
+  const isNameProvided = Boolean(name.trim().length);
 
-  const isGroupNameProvided = Boolean(draftGroupName.length);
-
-  const onGroupNameChange = (event) => {
-    setDraftGroupName(replaceSlashesWithDashes(event.target.value));
+  const onNameChange = (event) => {
+    setName(replaceSlashesWithDashes(event.target.value));
   };
 
-  const onGroupCreationSubmit = async (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-
-    try {
-      const group = await createGroup(draftGroupName);
-      const { groupCode } = group;
-
-      storeGroupCodeInLocalStorage(groupCode);
-      setActiveGroupCodeInLocalStorage(groupCode);
-      setPreviousRouteInLocalStorage(pathname);
-      setActiveGroupCode(groupCode);
-
-      debugLog("Group created successfully, navigating to member creation", {
-        groupCode,
-      });
-
-      navigate(MEMBERS.CREATE(groupCode));
-    } catch (error) {
-      showError(error);
-    }
+    await handleCreate(name, pathname);
   };
 
   useEffect(() => {
-    if (!shouldSkipInitialFocus) {
-      groupNameInputRef.current?.focus();
+    if (autoFocus) {
+      inputRef.current?.focus();
     }
-  }, [shouldSkipInitialFocus]);
+  }, [autoFocus]);
 
   return (
-    <form onSubmit={onGroupCreationSubmit} className={styles.container}>
+    <form onSubmit={handleSubmit} className={styles.container}>
       <h2>{t("create-group-header")}</h2>
 
       <input
         className={styles.inputField}
         type='text'
-        value={draftGroupName}
-        onChange={onGroupNameChange}
+        value={name}
+        onChange={onNameChange}
         placeholder={t("create-group-group-name-placeholder")}
-        ref={groupNameInputRef}
+        ref={inputRef}
+        disabled={isLoading}
       />
 
+      {/* TODO: Styles dont work */}
       <FormSubmitButton
         {...plusFormSubmitButtonStyles}
-        disabled={!isGroupNameProvided}
+        disabled={!isNameProvided || isLoading}
+        isLoading={isLoading}
       />
     </form>
   );

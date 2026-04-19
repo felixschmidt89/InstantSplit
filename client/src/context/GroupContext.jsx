@@ -22,6 +22,7 @@ const { INFO, DEBUG } = LOG_LEVELS;
 
 const GroupContext = createContext();
 
+// TODO: Add groupcode undefined validiation and error handling
 export const GroupProvider = ({ children }) => {
   const [storedGroupCodes, setStoredGroupCodes] = useState(() =>
     getStoredGroupCodesFromLocalStorage(),
