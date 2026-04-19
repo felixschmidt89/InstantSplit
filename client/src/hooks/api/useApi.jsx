@@ -8,15 +8,15 @@ const useApi = (apiService) => {
 
   const isRequestLocked = useRef(false);
 
-  const trigger = useCallback(
-    async (...argumentList) => {
+  const execute = useCallback(
+    async (payload) => {
       if (isRequestLocked.current) return;
 
       setIsLoading(true);
       isRequestLocked.current = true;
 
       try {
-        const result = await apiService(...argumentList);
+        const result = await apiService(payload);
         setData(result);
         setIsFetched(true);
         setError(null);
@@ -33,7 +33,7 @@ const useApi = (apiService) => {
     [apiService],
   );
 
-  return { data, isFetched, isLoading, error, trigger, setData };
+  return { data, isFetched, isLoading, error, execute, setData };
 };
 
 export default useApi;

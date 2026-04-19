@@ -411,3 +411,31 @@ This is a legacy codebase. When we work on existing files, we always want to ref
     - **Group Documents:** Use `groupCode` as the _sole_ identifier (e.g., `{ groupCode }`). Do not use `groupId` unless absolutely required by a specific framework limitation.
     - **Child Documents:** For all other models (e.g., Expenses, Members), use a composite query combining the resource's `_id` and the `groupCode` (e.g., `{ _id: expenseId, groupCode }`) to guarantee strict data isolation between groups.
   - **Middleware Synergy:** Controllers should extract `groupCode` directly from `req.context` (provided by `extractGroupCodeMiddleware`) and pass it down to the Service layer. Do not rely on `req.body` or `req.params` for the group identifier if the context is available.
+
+### 18. Client Atomic Service Architecture
+
+- **The Single Source of Truth (SSOT) Rule**
+  - **Standard**: Every field name (e.g., "name", "amount") must be defined once in a shared constant file.
+  - **Application**: API payloads, frontend state, and backend schemas must reference these constants.
+
+- **The Pattern of Three (Data Flow)**
+  - **Component**: Manages UI state and event handlers.
+  - **Technical Hook (useApi)**: Manages mechanical state including loading, request locking, and success/error tracking.
+  - **API Helper**: Manages the protocol, including URL construction and mapping internal state to the API payload.
+
+- **The "Payload & Execute" Pattern**
+  - **The Command**: Use `execute` as the standardized function name returned by `useApi` for mutations (POST, PUT, DELETE).
+  - **The Data**: Use the Options Object Pattern. Always wrap data in a single object named `payload`.
+
+- **The Orchestration Rule (Domain Hooks)**
+  - **Simple Flows**: Consume `useApi` directly within the component for "Request -> Redirect" flows.
+  - **Complex Flows**: Wrap logic in a domain-specific hook (e.g., `useCreateGroup`) within `src/hooks/[domain]/` if the action requires side effects like LocalStorage updates or multiple context updates.
+
+- **Defensive UI Principles**
+  - **Input Protection**: Disable inputs and submit buttons while `isLoading` is true.
+  - **Double-Action Prevention**: Use a `useRef` (e.g., `isRequestLocked`) within the API hook layer to ignore subsequent calls while a request is in-flight.
+  - **Positive Boolean Props**: Use direct, positive prop names (e.g., `autoFocus={true}`) instead of double negatives.
+
+- **Centralized Error Funneling**
+  - **Standard**: Components must never manually translate or format API errors.
+  - **Application**: Use a `try/catch` block within the submission handler to pass the raw error to the global handler via `showError(apiError)`.

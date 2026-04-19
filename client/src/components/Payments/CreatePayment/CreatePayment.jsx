@@ -1,26 +1,26 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import axios from "axios";
-import { Button } from "@mui/material";
 import { IoArrowDownOutline } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
+import { Button } from "@mui/material";
 
 import styles from "./CreatePayment.module.css";
 import { useGroupContext } from "../../../context/GroupContext";
 import { useGlobalError } from "../../../context/ErrorContext.jsx";
-import API_URL from "../../../constants/apiConstants";
 import TO from "../../../constants/clientRouteLinks";
+import STYLES from "../../../constants/stylesConstants";
+import emojiConstants from "../../../constants/emojiConstants";
+
+import useApi from "../../../hooks/api/useApi";
+import createPayment from "../../../api/payments/createPayment";
+
 import PaymentAmountInput from "../PaymentAmountInput/PaymentAmountInput";
 import PaymentMakerSelect from "../PaymentMakerSelect/PaymentMakerSelect";
+import PaymentRecipientSelect from "../PaymentRecipientSelect/PaymentRecipientSelect";
 import RenderReactIcon from "../../RenderReactIcon/RenderReactIcon";
 import Emoji from "../../Emoji/Emoji.jsx";
-import emojiConstants from "../../../constants/emojiConstants";
-import PaymentRecipientSelect from "../PaymentRecipientSelect/PaymentRecipientSelect";
-import STYLES from "../../../constants/stylesConstants";
-import renderApiError from "../../../utils/error/renderApiError.js";
 
 const { INSTANT_SPLIT } = TO;
-const buttonStyles = STYLES;
 
 const CreatePayment = () => {
   const navigate = useNavigate();
@@ -28,39 +28,39 @@ const CreatePayment = () => {
   const { showError } = useGlobalError();
   const { activeGroupCode, groupMembers } = useGroupContext();
 
-  const [paymentAmount, setPaymentAmount] = useState("");
-  const [paymentMakerName, setPaymentMakerName] = useState("");
-  const [paymentRecipientName, setPaymentRecipientName] = useState("");
-  const [error, setError] = useState(null);
+  const [amount, setAmount] = useState("");
+  const [maker, setMaker] = useState("");
+  const [recipient, setRecipient] = useState("");
 
-  const handleFormSubmit = async (e) => {
+  const { execute, isLoading } = useApi(createPayment);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setError(null);
+
+    const payload = {
+      groupCode: activeGroupCode,
+      maker,
+      recipient,
+      amount,
+    };
 
     try {
-      const response = await axios.post(`${API_URL}/payments`, {
-        paymentMakerName,
-        groupCode: activeGroupCode,
-        paymentAmount,
-        paymentRecipientName,
-      });
-
+      await execute(payload);
       navigate(INSTANT_SPLIT);
     } catch (apiError) {
-      renderApiError(apiError, setError, "payments", showError, t);
+      showError(apiError);
     }
   };
 
+  const isFormValid = amount && maker && recipient;
+
   return (
-    <form onSubmit={handleFormSubmit} className={styles.container}>
-      <PaymentAmountInput
-        paymentAmount={paymentAmount}
-        onAmountChange={setPaymentAmount}
-      />
+    <form onSubmit={handleSubmit} className={styles.container}>
+      <PaymentAmountInput paymentAmount={amount} onAmountChange={setAmount} />
 
       <PaymentMakerSelect
-        paymentMakerName={paymentMakerName}
-        onPaymentMakerChange={setPaymentMakerName}
+        paymentMakerName={maker}
+        onPaymentMakerChange={setMaker}
         groupMembers={groupMembers}
       />
 
@@ -76,14 +76,18 @@ const CreatePayment = () => {
       </div>
 
       <PaymentRecipientSelect
-        paymentRecipientName={paymentRecipientName}
-        onRecipientChange={setPaymentRecipientName}
+        paymentRecipientName={recipient}
+        onRecipientChange={setRecipient}
         groupMembers={groupMembers}
       />
 
-      <div>
-        <Button style={buttonStyles} variant='contained' type='submit'>
-          {t("create-payment-button-text")}
+      <div className={styles.buttonContainer}>
+        <Button
+          style={STYLES}
+          variant='contained'
+          type='submit'
+          disabled={isLoading || !isFormValid}>
+          {isLoading ? t("common-loading") : t("create-payment-button-text")}
         </Button>
       </div>
     </form>

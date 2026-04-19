@@ -9,6 +9,7 @@ import useApi from "./api/useApi.jsx";
 
 const { INFO, LOG_ERROR } = LOG_LEVELS;
 
+// TODO: Delete, useApi instead
 const useFetchGroupData = (groupCode) => {
   const { t } = useTranslation();
   const { showError } = useGlobalError();

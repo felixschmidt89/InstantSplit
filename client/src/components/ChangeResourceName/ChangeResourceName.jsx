@@ -25,7 +25,6 @@ const ChangeResourceName = ({
   const inputRef = useRef(null);
   const { t } = useTranslation();
 
-  // Use the global trigger instead of local state
   const { showError } = useGlobalError();
 
   const [newResourceName, setNewResourceName] = useState(resourceName);
