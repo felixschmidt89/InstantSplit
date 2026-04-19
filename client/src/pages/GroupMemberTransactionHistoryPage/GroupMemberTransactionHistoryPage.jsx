@@ -1,9 +1,14 @@
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { useGroupContext } from "../../context/GroupContext";
-import useFetchGroupCurrency from "../../hooks/useFetchGroupCurrency";
+import { useGlobalError } from "../../context/ErrorContext.jsx";
+import useApi from "../../hooks/api/useApi.jsx";
 import useGroupMemberTransactions from "../../hooks/useGroupMemberTransactions";
+
+import fetchGroupCurrency from "../../api/groups/fetchGroupCurrency.js";
+
 import HelmetMetaTagsNetlify from "../../components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify";
 import Spinner from "../../components/Spinner/Spinner";
 import ErrorDisplay from "../../components/ErrorDisplay/ErrorDisplay";
@@ -14,12 +19,16 @@ import styles from "./GroupMemberTransactionHistoryPage.module.css";
 
 const GroupMemberTransactionHistoryPage = () => {
   const { t } = useTranslation();
+  const { showError } = useGlobalError();
   const { groupCode, userId } = useParams();
 
   const { groupMembers, isFetched: groupMembersIsFetched } = useGroupContext();
 
-  const { groupCurrency, isFetched: currencyInfoIsFetched } =
-    useFetchGroupCurrency(groupCode);
+  const {
+    data: currencyData,
+    isFetched: currencyInfoIsFetched,
+    execute: executeFetchCurrency,
+  } = useApi(fetchGroupCurrency);
 
   const {
     transactions,
@@ -27,6 +36,14 @@ const GroupMemberTransactionHistoryPage = () => {
     error: transactionsError,
     refetchTransactions,
   } = useGroupMemberTransactions(userId);
+
+  const groupCurrency = currencyData?.currency || null;
+
+  useEffect(() => {
+    if (groupCode && !currencyInfoIsFetched) {
+      executeFetchCurrency(groupCode).catch(showError);
+    }
+  }, [groupCode, currencyInfoIsFetched, executeFetchCurrency, showError]);
 
   const isPageLoading =
     transactionsIsLoading || !currencyInfoIsFetched || !groupMembersIsFetched;

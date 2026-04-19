@@ -8,6 +8,7 @@ import debugLog from "../../../shared/utils/debug/debugLog.js";
 
 const { INFO, LOG_ERROR } = LOG_LEVELS;
 
+// TODO: Use useApi instead
 const useFetchExpenseInfo = (expenseId) => {
   const { t } = useTranslation();
   const [expenseInfo, setExpenseInfo] = useState(null);

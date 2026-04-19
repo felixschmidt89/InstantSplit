@@ -1,9 +1,13 @@
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { useGroupContext } from "../../context/GroupContext";
+import { useGlobalError } from "../../context/ErrorContext.jsx";
 import useFetchExpenseInfo from "../../hooks/useFetchExpenseInfo";
-import useFetchGroupCurrency from "../../hooks/useFetchGroupCurrency";
+import useApi from "../../hooks/api/useApi.jsx";
+
+import fetchGroupCurrency from "../../api/groups/fetchGroupCurrency.js";
 
 import HelmetMetaTagsNetlify from "../../components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify";
 import Spinner from "../../components/Spinner/Spinner";
@@ -25,14 +29,27 @@ const { INFO } = LOG_LEVELS;
 
 const ExpenseDetailsPage = () => {
   const { t } = useTranslation();
+  const { showError } = useGlobalError();
   const { groupCode, itemId } = useParams();
 
   const { groupMembers, isFetched: groupMembersIsFetched } = useGroupContext();
 
-  const { groupCurrency, isFetched: currencyInfoIsFetched } =
-    useFetchGroupCurrency(groupCode);
+  const {
+    data: currencyData,
+    isFetched: currencyInfoIsFetched,
+    execute: executeFetchCurrency,
+  } = useApi(fetchGroupCurrency);
+
   const { expenseInfo, isFetched: expenseInfoIsFetched } =
     useFetchExpenseInfo(itemId);
+
+  const groupCurrency = currencyData?.currency || null;
+
+  useEffect(() => {
+    if (groupCode && !currencyInfoIsFetched) {
+      executeFetchCurrency(groupCode).catch(showError);
+    }
+  }, [groupCode, currencyInfoIsFetched, executeFetchCurrency, showError]);
 
   debugLog("ExpenseInfo fetched", { expenseInfo }, INFO);
   debugLog("Group currency fetched:", { currencyInfoIsFetched }, INFO);
@@ -43,6 +60,7 @@ const ExpenseDetailsPage = () => {
     !currencyInfoIsFetched ||
     !groupMembersIsFetched ||
     !expenseInfo;
+
   const allGroupMembersBenefitFromExpense =
     groupMembers?.length === expenseInfo?.expenseBeneficiaries?.length;
 

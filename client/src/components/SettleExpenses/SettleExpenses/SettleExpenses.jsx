@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 
-import useFetchGroupCurrency from "../../../hooks/useFetchGroupCurrency.jsx";
 import useHasGroupPersistedSettlements from "../../../hooks/useHasGroupPersistedSettlements.jsx";
 import useFetchUnsettledGroupMembers from "../../../hooks/useUnsettledGroupMembers.jsx";
 import useUpdateGroupHasPersistedSettlements from "../../../hooks/useUpdateGroupHasPersistedSettlements.jsx";
 
 import fetchSettlements from "../../../api/settlements/fetchSettlements.js";
+import fetchGroupCurrency from "../../../api/groups/fetchGroupCurrency.js";
 
 import { useGroupContext } from "../../../context/GroupContext.jsx";
+import { useGlobalError } from "../../../context/ErrorContext.jsx";
+
+import useApi from "../../../hooks/api/useApi.jsx";
 
 import LOG_LEVELS from "../../../../../shared/constants/system/loggerConstants.js";
 import debugLog from "../../../../../shared/utils/debug/debugLog.js";
@@ -24,9 +27,13 @@ const { ERROR, INFO } = LOG_LEVELS;
 
 const SettleExpenses = () => {
   const { activeGroupCode: groupCode } = useGroupContext();
+  const { showError } = useGlobalError();
 
-  const { groupCurrency, isFetched: groupCurrencyIsFetched } =
-    useFetchGroupCurrency(groupCode);
+  const {
+    data: currencyData,
+    isFetched: groupCurrencyIsFetched,
+    execute: executeFetchCurrency,
+  } = useApi(fetchGroupCurrency);
 
   const {
     hasPersistedSettlements,
@@ -51,11 +58,19 @@ const SettleExpenses = () => {
     useState(null);
   const [persistedSettlements, setPersistedSettlements] = useState([]);
 
+  const groupCurrency = currencyData?.currency || null;
+
   const { positiveBalanceUsers, negativeBalanceUsers } =
     groupUsersPerPositiveOrNegativeUserBalance(
       unsettledUsers,
       fixedDebitorCreditorOrder,
     );
+
+  useEffect(() => {
+    if (groupCode && !groupCurrencyIsFetched) {
+      executeFetchCurrency(groupCode).catch(showError);
+    }
+  }, [groupCode, groupCurrencyIsFetched, executeFetchCurrency, showError]);
 
   useEffect(() => {
     if (isPersistedOrderFetched) {
