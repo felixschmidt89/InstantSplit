@@ -1,15 +1,11 @@
 import axios from "axios";
-
 import CONFIG from "../config/index.js";
-
 import LOG_LEVELS from "../../../shared/constants/system/loggerConstants.js";
 import debugLog from "../../../shared/utils/debug/debugLog.js";
 import getActiveGroupCodeFromLocalStorage from "../utils/localStorage/getActiveGroupCodeFromLocalStorage.js";
-
 import API_HEADER_CONSTANTS from "../../../shared/constants/api/apiHeaderConstants.js";
 
 const { INFO, LOG_ERROR } = LOG_LEVELS;
-
 const { HEADERS, CONTENT_TYPES } = API_HEADER_CONSTANTS;
 const { CONTENT_TYPE, GROUPCODE } = HEADERS;
 const { JSON: JSON_CONTENT_TYPE } = CONTENT_TYPES;
@@ -56,14 +52,17 @@ apiClient.interceptors.response.use(
       response.data ? { data: response.data } : null,
       INFO,
     );
-    return response;
+
+    const { data: body } = response;
+
+    return body?.data ?? body;
   },
   (error) => {
-    const message = error.response?.data?.message || error.message;
+    const errorCode = error.response?.data?.code || error.message;
     const url = error.config?.url;
 
     debugLog(
-      `API Error: ${message}`,
+      `API Error: ${errorCode}`,
       { url, status: error.response?.status },
       LOG_ERROR,
     );

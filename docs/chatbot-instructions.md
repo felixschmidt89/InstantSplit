@@ -300,7 +300,18 @@ This is a legacy codebase. When we work on existing files, we always want to ref
   - **Semantic Variables**: Extract ternary logic or complex destination selection into well-named variables within the functional body (e.g., `const homeDestination = isGuest ? HOME : INSTANT_SPLIT;`).
   - **JSX Declarativeness**: Pass these semantic variables directly to component props (e.g., `homeTo={homeDestination}`) to ensure the presentation layer remains readable and logically thin.
 
-### 14. Server Architecture
+  ### 14. Client API & Hook Architecture
+
+- **Hook Redundancy**:
+  - **Prohibition**: Do **NOT** create custom hooks whose sole purpose is to wrap a single API utility function and manage its loading/error state (e.g., `useDeleteResource`, `useCreateExpense`).
+  - **Standard**: Components must natively consume API utility functions by passing them directly into `useApi` or `useGroupApi`.
+- **Parameter Ordering for `useGroupApi`**:
+  - **MANDATORY**: Any API utility function intended to be wrapped by `useGroupApi` must accept `groupCode` as its absolute first parameter.
+  - **Standard**: Follow the signature pattern: `(groupCode, ...resourceSpecificArgs)`.
+- **Axios Configuration**:
+  - **Standard**: Always use the `buildGroupConfig(groupCode, additionalConfig)` utility to inject the `groupCode` securely into the request headers, bypassing race conditions in the global Axios interceptor.
+
+### 15. Server Architecture
 
 - **Mandatory Context Initialization**:
   - **Standard**: Every inbound request must be initialized with a guaranteed `req.context` object at the earliest possible stage of the middleware lifecycle.
@@ -375,7 +386,7 @@ This is a legacy codebase. When we work on existing files, we always want to ref
 - Lifecycle timestamps (e.g., `lastActive`) must be handled via centralized middleware or database hooks rather than manual service-layer calls.
 - Use atomic update operations (`updateOne`, `findOneAndUpdate`) for non-business side effects to minimize database overhead.
 
-### 15. Direct Atomic Import Standard
+### 16. Direct Atomic Import Standard
 
 - **Prohibition of Barrel Files**:
   - **Standard**: The use of `index.js` files as export barrels is strictly prohibited across the entire project (Client, Server, Shared).
@@ -392,7 +403,7 @@ This is a legacy codebase. When we work on existing files, we always want to ref
   - **Internal Scope**: Use the sensitive domain identifier (`groupCode`) exclusively for internal database queries and business logic within the service layer.
   - **Controller Responsibility**: The controller must manage the mapping between these identifiers, extracting the `groupId` from parameters while utilizing the `groupCode` from the request context to invoke services.
 
-### 16. Database Queries & Identifiers
+### 17. Database Queries & Identifiers
 
 - **The `groupCode` Query Rule**
   - **Primary Scope Identifier:** Always use `groupCode` (`COMMON_FIELDS.GROUP_CODE`) to scope queries, updates, and deletions across **all** database models (`Group`, `Member`, `Expense`, `Payment`, `Settlement`).
