@@ -5,7 +5,7 @@ import ERROR_CODES from '../../shared/constants/system/errorConstants.js';
 
 const { PAYMENT_FIELDS, PAYMENT_TYPE } = PAYMENT;
 const { COMMON_MODEL_NAMES, COMMON_FIELDS, COMMON_LIMITS } = COMMON;
-const { PAYMENT_ERRORS, MEMBER_ERRORS } = ERROR_CODES;
+const { PAYMENT_ERRORS } = ERROR_CODES;
 
 const paymentSchema = new Schema(
   {
@@ -29,12 +29,12 @@ const paymentSchema = new Schema(
     [PAYMENT_FIELDS.MAKER]: {
       type: Schema.Types.ObjectId,
       ref: COMMON_MODEL_NAMES.MEMBER,
-      required: [true, MEMBER_ERRORS.NOT_FOUND],
+      required: [true, PAYMENT_ERRORS.MAKER_REQUIRED],
     },
     [PAYMENT_FIELDS.RECIPIENT]: {
       type: Schema.Types.ObjectId,
       ref: COMMON_MODEL_NAMES.MEMBER,
-      required: [true, MEMBER_ERRORS.NOT_FOUND],
+      required: [true, PAYMENT_ERRORS.RECIPIENT_REQUIRED],
     },
     [COMMON_FIELDS.GROUP_CODE]: {
       type: String,

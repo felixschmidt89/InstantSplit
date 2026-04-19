@@ -2,10 +2,12 @@ import { Schema, model } from 'mongoose';
 import GROUP_CONSTANTS from '../../shared/constants/models/groupConstants.js';
 import COMMON_CONSTANTS from '../../shared/constants/models/commonConstants.js';
 import CURRENCY from '../../shared/constants/domain/currencyConstants.js';
+import ERROR_CODES from '../../shared/constants/system/errorConstants.js';
 
 const { GROUP_FIELDS } = GROUP_CONSTANTS;
 const { COMMON_MODEL_NAMES, COMMON_FIELDS, COMMON_LIMITS } = COMMON_CONSTANTS;
 const { DEFAULT_CURRENCY } = CURRENCY;
+const { GROUP_ERRORS } = ERROR_CODES;
 
 const groupSchema = new Schema(
   {
@@ -19,9 +21,9 @@ const groupSchema = new Schema(
     [GROUP_FIELDS.NAME]: {
       type: String,
       trim: true,
-      required: true,
-      minlength: COMMON_LIMITS.NAME_MIN_LENGTH,
-      maxlength: COMMON_LIMITS.NAME_MAX_LENGTH,
+      required: [true, GROUP_ERRORS.NAME_REQUIRED],
+      minlength: [COMMON_LIMITS.NAME_MIN_LENGTH, GROUP_ERRORS.NAME_TOO_SHORT],
+      maxlength: [COMMON_LIMITS.NAME_MAX_LENGTH, GROUP_ERRORS.NAME_TOO_LONG],
       index: true,
     },
     [GROUP_FIELDS.CURRENCY]: {

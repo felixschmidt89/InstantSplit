@@ -23,8 +23,8 @@ const memberSchema = new Schema(
       type: String,
       trim: true,
       required: [true, MEMBER_ERRORS.NAME_REQUIRED],
-      minlength: [COMMON_LIMITS.NAME_MIN_LENGTH],
-      maxlength: [COMMON_LIMITS.NAME_MAX_LENGTH],
+      minlength: [COMMON_LIMITS.NAME_MIN_LENGTH, MEMBER_ERRORS.NAME_TOO_SHORT],
+      maxlength: [COMMON_LIMITS.NAME_MAX_LENGTH, MEMBER_ERRORS.NAME_TOO_LONG],
     },
     [COMMON_FIELDS.GROUP_CODE]: {
       type: String,
