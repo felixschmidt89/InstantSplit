@@ -1,25 +1,27 @@
-import apiClient from "../axiosInstance.js";
+import apiGet from "../utils/apiGet.js";
 import API_ROUTES from "../../../../shared/constants/api/apiRouteConstants.js";
-import LOG_LEVELS from "../../../../shared/constants/system/loggerConstants.js";
-import debugLog from "../../../../shared/utils/debug/debugLog.js";
+import API_HEADER_CONSTANTS from "../../../../shared/constants/api/apiHeaderConstants.js";
+import COMMON_CONSTANTS from "../../../../shared/constants/models/commonConstants.js";
 
-const { LOG_ERROR } = LOG_LEVELS;
-const { BASE, GROUP_TOTAL } = API_ROUTES.EXPENSES;
-const fetchGroupExpensesTotal = async (groupCode) => {
-  try {
-    const { data } = await apiClient.get(
-      `/${BASE}/${GROUP_TOTAL}/${groupCode}`,
-    );
+const { GROUPS, EXPENSES } = API_ROUTES;
+const { HEADERS } = API_HEADER_CONSTANTS;
+const { COMMON_FIELDS } = COMMON_CONSTANTS;
 
-    return data;
-  } catch (error) {
-    debugLog(
-      "Error fetching group expenses total",
-      { error: error.message, groupCode },
-      LOG_ERROR,
-    );
-    throw error;
-  }
+const fetchGroupExpensesTotal = (payload) => {
+  const { [COMMON_FIELDS.ID]: groupId, [COMMON_FIELDS.GROUP_CODE]: groupCode } =
+    payload;
+
+  const url = `${EXPENSES.BASE}/${EXPENSES.GROUP_TOTAL}`;
+
+  return apiGet(
+    url,
+    {},
+    {
+      headers: {
+        [HEADERS.GROUPCODE]: groupCode,
+      },
+    },
+  );
 };
 
 export default fetchGroupExpensesTotal;

@@ -1,36 +1,29 @@
-import apiClient from "../axiosInstance.js";
-
+import apiPatch from "../utils/apiPatch.js";
 import API_ROUTES from "../../../../shared/constants/api/apiRouteConstants.js";
-import LOG_LEVELS from "../../../../shared/constants/system/loggerConstants.js";
-import debugLog from "../../../../shared/utils/debug/debugLog.js";
+import API_HEADER_CONSTANTS from "../../../../shared/constants/api/apiHeaderConstants.js";
+import GROUP_CONSTANTS from "../../../../shared/constants/models/groupConstants.js";
+import COMMON_CONSTANTS from "../../../../shared/constants/models/commonConstants.js";
 
-const { LOG_ERROR } = LOG_LEVELS;
-const { BASE, PERSISTED_ORDER } = API_ROUTES.GROUPS;
+const { GROUPS } = API_ROUTES;
+const { HEADERS } = API_HEADER_CONSTANTS;
+const { GROUP_FIELDS } = GROUP_CONSTANTS;
+const { COMMON_FIELDS } = COMMON_CONSTANTS;
 
-const updateHasPersistedSettlements = async (
-  groupCode,
-  hasPersistedSettlements,
-) => {
-  try {
-    const payload = {
-      groupCode,
-      fixedDebitorCreditorOrder: hasPersistedSettlements,
-    };
+const updateHasPersistedSettlements = (payload) => {
+  const { [COMMON_FIELDS.GROUP_CODE]: groupCode, hasPersistedSettlements } =
+    payload;
 
-    const { data } = await apiClient.patch(
-      `/${BASE}/${PERSISTED_ORDER}/${groupCode}`,
-      payload,
-    );
+  const url = `/${GROUPS.BASE}/${GROUPS.SETTLEMENTS_CALCULATED}`;
 
-    return data;
-  } catch (error) {
-    debugLog(
-      "Error updating 'has persisted settlements' status",
-      { error: error.message, groupCode, hasPersistedSettlements },
-      LOG_ERROR,
-    );
-    throw error;
-  }
+  const body = {
+    [GROUP_FIELDS.SETTLEMENTS_CALCULATED]: hasPersistedSettlements,
+  };
+
+  return apiPatch(url, body, {
+    headers: {
+      [HEADERS.GROUPCODE]: groupCode,
+    },
+  });
 };
 
 export default updateHasPersistedSettlements;

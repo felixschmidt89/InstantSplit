@@ -2,7 +2,7 @@ import { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useGroupContext } from "../../../../context/GroupContext.jsx";
 import { useGlobalError } from "../../../../context/ErrorContext.jsx";
-import fetchGroupTransactions from "../../../../api/groups/fetchGroupTransactions.js";
+import fetchGroupTransactions from "../../../../api/groups/fetchGroupExpensesTotal.js";
 import debugLog from "../../../../../../shared/utils/debug/debugLog.js";
 import LOG_LEVELS from "../../../../../../shared/constants/system/loggerConstants.js";
 import RESOURCE from "../../../../../../shared/constants/domain/resourceConstants.js";
