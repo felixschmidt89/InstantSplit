@@ -10,14 +10,11 @@ import createGroup from "../../../api/groups/createGroup.js";
 import setActiveGroupCodeInLocalStorage from "../../../utils/localStorage/setActiveGroupCodeInLocalStorage.js";
 import setPreviousRouteInLocalStorage from "../../../utils/localStorage/setPreviousRouteInLocalStorage.js";
 import storeGroupCodeInLocalStorage from "../../../utils/localStorage/storeGroupCodeInLocalStorage.js";
-import { handleApiErrors } from "../../../utils/errorUtils.jsx";
-import LOG_LEVELS from "../../../../../shared/constants/system/loggerConstants.js";
 import debugLog from "../../../../../shared/utils/debug/debugLog.js";
 import FormSubmitButton from "../../FormSubmitButton/FormSubmitButton.jsx";
 import styles from "./CreateGroupForm.module.css";
 import replaceSlashesWithDashes from "../../../../../shared/utils/strings/replaceSlashesWithDashes.js";
 
-const { LOG_ERROR } = LOG_LEVELS;
 const { MEMBERS } = NAV_LINKS;
 const { plusFormSubmitButtonStyles } = STYLES;
 
@@ -31,7 +28,6 @@ const CreateGroupForm = ({ shouldSkipInitialFocus = false }) => {
   const { setActiveGroupCode } = useGroupContext();
 
   const [draftGroupName, setDraftGroupName] = useState("");
-  const [submissionError, setSubmissionError] = useState(null);
 
   const isGroupNameProvided = Boolean(draftGroupName.length);
 
@@ -41,11 +37,10 @@ const CreateGroupForm = ({ shouldSkipInitialFocus = false }) => {
 
   const onGroupCreationSubmit = async (event) => {
     event.preventDefault();
-    setSubmissionError(null);
 
     try {
-      const response = await createGroup(draftGroupName);
-      const { groupCode } = response.group;
+      const group = await createGroup(draftGroupName);
+      const { groupCode } = group;
 
       storeGroupCodeInLocalStorage(groupCode);
       setActiveGroupCodeInLocalStorage(groupCode);
@@ -57,19 +52,8 @@ const CreateGroupForm = ({ shouldSkipInitialFocus = false }) => {
       });
 
       navigate(MEMBERS.CREATE(groupCode));
-    } catch (apiError) {
-      if (apiError.response) {
-        handleApiErrors(apiError, setSubmissionError, "groups", showError, t);
-      } else {
-        const genericMessage = t("generic-error-message");
-        setSubmissionError(genericMessage);
-        debugLog(
-          "Error creating group",
-          { error: apiError.message },
-          LOG_ERROR,
-        );
-        showError(genericMessage);
-      }
+    } catch (error) {
+      showError(error);
     }
   };
 

@@ -9,7 +9,6 @@ import styles from "./CreatePayment.module.css";
 import { useGroupContext } from "../../../context/GroupContext";
 import { useGlobalError } from "../../../context/ErrorContext.jsx";
 import API_URL from "../../../constants/apiConstants";
-import { devLog, handleApiErrors } from "../../../utils/errorUtils";
 import TO from "../../../constants/clientRouteLinks";
 import PaymentAmountInput from "../PaymentAmountInput/PaymentAmountInput";
 import PaymentMakerSelect from "../PaymentMakerSelect/PaymentMakerSelect";
@@ -18,6 +17,7 @@ import Emoji from "../../Emoji/Emoji.jsx";
 import emojiConstants from "../../../constants/emojiConstants";
 import PaymentRecipientSelect from "../PaymentRecipientSelect/PaymentRecipientSelect";
 import STYLES from "../../../constants/stylesConstants";
+import renderApiError from "../../../utils/error/renderApiError.js";
 
 const { INSTANT_SPLIT } = TO;
 const buttonStyles = STYLES;
@@ -45,17 +45,9 @@ const CreatePayment = () => {
         paymentRecipientName,
       });
 
-      devLog("Payment created:", response);
       navigate(INSTANT_SPLIT);
     } catch (apiError) {
-      if (apiError?.response) {
-        handleApiErrors(apiError, setError, "payments", showError, t);
-      } else {
-        const genericMessage = t("generic-error-message");
-        setError(genericMessage);
-        devLog("Error creating payment:", apiError);
-        showError(genericMessage);
-      }
+      renderApiError(apiError, setError, "payments", showError, t);
     }
   };
 

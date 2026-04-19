@@ -45,6 +45,7 @@ apiClient.interceptors.request.use(
   },
 );
 
+// Consolidated Response Interceptor
 apiClient.interceptors.response.use(
   (response) => {
     debugLog(
@@ -53,11 +54,18 @@ apiClient.interceptors.response.use(
       INFO,
     );
 
-    const { data: body } = response;
+    // response.data is the actual body returned by the server
+    const body = response.data;
 
-    return body?.data ?? body;
+    /**
+     * UNWRAP LOGIC:
+     * If the backend body contains a 'data' property (our standard envelope),
+     * return that inner data directly. Otherwise, return the body.
+     */
+    return body?.data !== undefined ? body.data : body;
   },
   (error) => {
+    // Extract error code from backend envelope if it exists
     const errorCode = error.response?.data?.code || error.message;
     const url = error.config?.url;
 
