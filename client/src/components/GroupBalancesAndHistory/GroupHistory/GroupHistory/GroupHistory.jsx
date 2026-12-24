@@ -2,7 +2,8 @@ import { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useGroupContext } from "../../../../context/GroupContext.jsx";
 import { useGlobalError } from "../../../../context/ErrorContext.jsx";
-import fetchGroupTransactions from "../../../../api/groups/fetchGroupExpensesTotal.js";
+import fetchGroupTransactions from "../../../../api/groups/fetchGroupTransactions.js";
+import COMMON_CONSTANTS from "../../../../../../shared/constants/models/commonConstants.js";
 import debugLog from "../../../../../../shared/utils/debug/debugLog.js";
 import LOG_LEVELS from "../../../../../../shared/constants/system/loggerConstants.js";
 import RESOURCE from "../../../../../../shared/constants/domain/resourceConstants.js";
@@ -18,6 +19,7 @@ import styles from "./GroupHistory.module.css";
 const { LOG_LEVELS_INFO, LOG_LEVELS_ERROR } = LOG_LEVELS;
 const { RESOURCE_TYPES } = RESOURCE;
 const { EXPENSE } = RESOURCE_TYPES;
+const { COMMON_FIELDS } = COMMON_CONSTANTS;
 
 const GroupHistory = ({ groupCode, groupCurrency }) => {
   const { t } = useTranslation();
@@ -38,8 +40,10 @@ const GroupHistory = ({ groupCode, groupCurrency }) => {
           setIsLoading(true);
         }
 
-        const { transactions: fetchedTransactions } =
-          await fetchGroupTransactions(groupCode);
+        const response = await fetchGroupTransactions({
+          [COMMON_FIELDS.GROUP_CODE]: groupCode,
+        });
+        const fetchedTransactions = response?.data?.transactions;
 
         const hasFetchedData = Boolean(fetchedTransactions?.length);
 

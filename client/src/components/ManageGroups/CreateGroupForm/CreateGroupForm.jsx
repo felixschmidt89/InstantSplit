@@ -26,6 +26,9 @@ const CreateGroupForm = ({ autoFocus = true }) => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    if (!isNameProvided || isLoading) return;
+
     await handleCreate(name, pathname);
   };
 

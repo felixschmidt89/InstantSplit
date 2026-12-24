@@ -12,6 +12,7 @@ const useApi = (apiService) => {
     async (payload) => {
       if (isRequestLocked.current) return;
 
+      setError(null);
       setIsLoading(true);
       isRequestLocked.current = true;
 
