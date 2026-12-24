@@ -7,7 +7,7 @@ const { LOG_ERROR } = LOG_LEVELS;
 const apiDelete = async (url, config = {}) => {
   try {
     const response = await apiClient.delete(url, config);
-    return response.data;
+    return response;
   } catch (error) {
     debugLog(
       `API Error: DELETE ${url}`,

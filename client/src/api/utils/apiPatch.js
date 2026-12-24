@@ -7,7 +7,7 @@ const { LOG_ERROR } = LOG_LEVELS;
 const apiPatch = async (url, payload = {}, config = {}) => {
   try {
     const response = await apiClient.patch(url, payload, config);
-    return response.data;
+    return response;
   } catch (error) {
     debugLog(
       `API Error: PATCH ${url}`,

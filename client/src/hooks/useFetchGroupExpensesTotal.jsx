@@ -4,8 +4,10 @@ import { useTranslation } from "react-i18next";
 import fetchGroupExpensesTotal from "../api/expenses/fetchGroupExpensesTotal";
 import LOG_LEVELS from "../../../shared/constants/system/loggerConstants.js";
 import debugLog from "../../../shared/utils/debug/debugLog.js";
+import COMMON_CONSTANTS from "../../../shared/constants/models/commonConstants.js";
 
 const { LOG_ERROR } = LOG_LEVELS;
+const { COMMON_FIELDS } = COMMON_CONSTANTS;
 
 const useFetchGroupExpensesTotal = (groupCode) => {
   const { t } = useTranslation();
@@ -19,9 +21,11 @@ const useFetchGroupExpensesTotal = (groupCode) => {
 
     const getGroupExpensesTotal = async () => {
       try {
-        const { expensesTotal } = await fetchGroupExpensesTotal(groupCode);
+        const response = await fetchGroupExpensesTotal({
+          [COMMON_FIELDS.GROUP_CODE]: groupCode,
+        });
 
-        setExpensesTotal(expensesTotal);
+        setExpensesTotal(response?.expensesTotal);
         setIsFetched(true);
       } catch (error) {
         debugLog(

@@ -28,7 +28,7 @@ const useCreateGroup = () => {
 
       if (!response) return;
 
-      const groupCode = response.data?.group?.[COMMON_FIELDS.GROUP_CODE];
+      const groupCode = response.group?.[COMMON_FIELDS.GROUP_CODE];
 
       if (!groupCode) {
         // TODO: Make this const

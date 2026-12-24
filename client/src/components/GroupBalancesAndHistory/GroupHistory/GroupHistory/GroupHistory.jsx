@@ -43,7 +43,7 @@ const GroupHistory = ({ groupCode, groupCurrency }) => {
         const response = await fetchGroupTransactions({
           [COMMON_FIELDS.GROUP_CODE]: groupCode,
         });
-        const fetchedTransactions = response?.data?.transactions;
+        const fetchedTransactions = response?.transactions;
 
         const hasFetchedData = Boolean(fetchedTransactions?.length);
 

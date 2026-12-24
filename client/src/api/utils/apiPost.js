@@ -7,7 +7,7 @@ const { LOG_ERROR } = LOG_LEVELS;
 const apiPost = async (url, payload = {}, config = {}) => {
   try {
     const response = await apiClient.post(url, payload, config);
-    return response.data;
+    return response;
   } catch (error) {
     debugLog(
       `API Error: POST ${url}`,

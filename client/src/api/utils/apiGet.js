@@ -11,7 +11,7 @@ const apiGet = async (url, params = {}, config = {}) => {
       ...config,
     });
 
-    return response.data;
+    return response;
   } catch (error) {
     debugLog(
       `API Error: GET ${url}`,
