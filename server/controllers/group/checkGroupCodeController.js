@@ -1,15 +1,11 @@
 import { StatusCodes } from 'http-status-codes';
 import checkGroupCodeService from '../../services/group/checkGroupCodeService.js';
-import API_ROUTES from '../../../shared/constants/api/apiRouteConstants.js';
 
 const { OK } = StatusCodes;
-const {
-  URL_PARAMS: { GROUP_ID },
-} = API_ROUTES;
 
 const checkGroupCodeController = async (req, res, next) => {
   try {
-    const { [GROUP_ID]: groupCode } = req.params;
+    const { groupCode } = req.context;
 
     const exists = await checkGroupCodeService(groupCode);
 
