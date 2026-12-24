@@ -18,6 +18,10 @@ expenseRouter.use(touchGroupLastActiveMiddleware);
 
 expenseRouter.post('/', resetSettlementsMiddleware, createExpenseController);
 
+expenseRouter.get(`/${EXPENSES.GROUP_LIST}`, getGroupExpensesController);
+
+expenseRouter.get(`/${EXPENSES.GROUP_TOTAL}`, getGroupExpensesTotalController);
+
 expenseRouter.get(`/:${EXPENSE_ID}`, getSingleExpenseController);
 
 expenseRouter.patch(
@@ -31,9 +35,5 @@ expenseRouter.delete(
   resetSettlementsMiddleware,
   deleteExpenseController,
 );
-
-expenseRouter.get(`/${EXPENSES.GROUP_LIST}`, getGroupExpensesController);
-
-expenseRouter.get(`/${EXPENSES.GROUP_TOTAL}`, getGroupExpensesTotalController);
 
 export default expenseRouter;

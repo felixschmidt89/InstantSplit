@@ -1,38 +1,21 @@
-import LOG_LEVELS from '../../../shared/constants/system/loggerConstants.js';
-import COMMON from '../../../shared/constants/models/commonConstants.js';
-import EXPENSE from '../../../shared/constants/models/expenseConstants.js';
-import debugLog from '../../../shared/utils/debug/debugLog.js';
-import extractAggregationTotal from '../../utils/database/extractAggregationTotal.js';
-import Expense from '../../models/Expense.js';
+import { StatusCodes } from 'http-status-codes';
+import getGroupExpensesTotalService from '../../services/expense/getGroupExpensesTotalService.js';
 
-const { INFO } = LOG_LEVELS;
-const { COMMON_FIELDS } = COMMON;
-const { EXPENSE_FIELDS } = EXPENSE;
+const { OK } = StatusCodes;
 
-const getGroupExpensesTotalService = async (groupCode) => {
-  debugLog('Calculating expenses total for group', { groupCode }, INFO);
+const getGroupExpensesTotalController = async (req, res, next) => {
+  try {
+    const { groupCode } = req.context;
 
-  const result = await Expense.aggregate([
-    {
-      $match: { [COMMON_FIELDS.GROUP_CODE]: groupCode },
-    },
-    {
-      $group: {
-        _id: null,
-        total: { $sum: `$${EXPENSE_FIELDS.AMOUNT}` },
-      },
-    },
-  ]);
+    const expensesTotal = await getGroupExpensesTotalService(groupCode);
 
-  const total = extractAggregationTotal(result);
-
-  debugLog(
-    'Group expenses total calculated successfully',
-    { groupCode, total },
-    INFO,
-  );
-
-  return total;
+    return res.status(OK).json({
+      success: true,
+      data: { expensesTotal },
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
-export default getGroupExpensesTotalService;
+export default getGroupExpensesTotalController;
