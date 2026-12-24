@@ -7,7 +7,7 @@ const { GROUPS } = API_ROUTES;
 const { HEADERS } = API_HEADER_CONSTANTS;
 const { COMMON_FIELDS } = COMMON_CONSTANTS;
 
-const fetchGroupExpensesTotal = (payload) => {
+const fetchGroupData = (payload) => {
   const { [COMMON_FIELDS.GROUP_CODE]: groupCode } = payload;
 
   const url = `/${GROUPS.BASE}`;
@@ -23,4 +23,4 @@ const fetchGroupExpensesTotal = (payload) => {
   );
 };
 
-export default fetchGroupExpensesTotal;
+export default fetchGroupData;
