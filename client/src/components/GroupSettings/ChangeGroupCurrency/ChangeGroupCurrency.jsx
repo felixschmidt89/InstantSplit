@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import axios from "axios";
 import { useTranslation } from "react-i18next";
 
 import { currenciesContent } from "../../../contents/currenciesContent";
@@ -8,7 +7,7 @@ import styles from "./ChangeGroupCurrency.module.css";
 import { useGlobalError } from "../../../context/ErrorContext.jsx";
 import findCurrencyLabel from "../../../utils/currencyUtils";
 import useEditPenVisibility from "../../../hooks/useEditPenVisibility";
-import API_URL from "../../../constants/apiConstants";
+import changeGroupCurrency from "../../../api/groups/changeGroupCurrency.js";
 import { devLog } from "../../../utils/errorUtils";
 
 import FormSubmitButton from "../../FormSubmitButton/FormSubmitButton";
@@ -43,13 +42,10 @@ const ChangeGroupCurrency = ({ groupCurrency, groupCode }) => {
     setError(null);
 
     try {
-      const response = await axios.patch(
-        `${API_URL}/groups/currency/${groupCode}`,
-        {
-          groupCode,
-          currency: currency.selectedCurrency,
-        },
-      );
+      const response = await changeGroupCurrency({
+        groupCode,
+        currency: currency.selectedCurrency,
+      });
 
       handleChange((prevState) => ({
         ...prevState,
