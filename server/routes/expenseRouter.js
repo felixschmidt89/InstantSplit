@@ -7,6 +7,7 @@ import getGroupExpensesController from '../controllers/expense/getGroupExpensesC
 import getGroupExpensesTotalController from '../controllers/expense/getGroupExpensesTotalController.js';
 import resetSettlementsMiddleware from '../middleware/group/resetSettlementsMiddleware.js';
 import touchGroupLastActiveMiddleware from '../middleware/group/touchGroupLastActiveMiddleware.js';
+import validateGroupCodeMiddleware from '../middleware/validation/validateGroupCodeMiddleware.js';
 import API_ROUTES from '../../shared/constants/api/apiRouteConstants.js';
 
 const { EXPENSES, URL_PARAMS } = API_ROUTES;
@@ -14,6 +15,7 @@ const { EXPENSE_ID } = URL_PARAMS;
 
 const expenseRouter = express.Router({ mergeParams: true });
 
+expenseRouter.use(validateGroupCodeMiddleware);
 expenseRouter.use(touchGroupLastActiveMiddleware);
 
 expenseRouter.post('/', resetSettlementsMiddleware, createExpenseController);

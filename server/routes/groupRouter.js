@@ -10,7 +10,6 @@ import changeSettlementsCalculatedController from '../controllers/group/changeSe
 import getSettlementsCalculatedController from '../controllers/group/getSettlementsCalculatedController.js';
 import checkGroupCodeController from '../controllers/group/checkGroupCodeController.js';
 import getStoredGroupsNamesController from '../controllers/group/getStoredGroupsNamesController.js';
-import extractGroupCodeMiddleware from '../middleware/context/extractGroupCodeMiddleware.js';
 import validateGroupCodeMiddleware from '../middleware/validation/validateGroupCodeMiddleware.js';
 import touchGroupLastActiveMiddleware from '../middleware/group/touchGroupLastActiveMiddleware.js';
 import {
@@ -36,7 +35,6 @@ groupRouter.get(
   getStoredGroupsNamesController,
 );
 
-groupRouter.use(extractGroupCodeMiddleware);
 groupRouter.use(validateGroupCodeMiddleware);
 
 // Stays above touchGroupLastActiveMiddleware: checking a code must not delay the purge of an unused group.
