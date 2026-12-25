@@ -12,13 +12,12 @@ const extractGroupCodeMiddleware = (req, res, next) => {
 
   const hasGroupCode = Boolean(groupCode);
 
+  req.context = { ...req.context };
+
   if (hasGroupCode) {
     req.groupCode = groupCode.toUpperCase();
 
-    req.context = {
-      ...req.context,
-      groupCode: req.groupCode,
-    };
+    req.context.groupCode = req.groupCode;
   }
 
   next();

@@ -5,6 +5,7 @@ import updatePaymentController from '../controllers/payment/updatePaymentControl
 import deletePaymentController from '../controllers/payment/deletePaymentController.js';
 import resetSettlementsMiddleware from '../middleware/group/resetSettlementsMiddleware.js';
 import touchGroupLastActiveMiddleware from '../middleware/group/touchGroupLastActiveMiddleware.js';
+import validateGroupCodeMiddleware from '../middleware/validation/validateGroupCodeMiddleware.js';
 import API_ROUTES from '../../shared/constants/api/apiRouteConstants.js';
 
 const { URL_PARAMS } = API_ROUTES;
@@ -12,6 +13,7 @@ const { PAYMENT_ID } = URL_PARAMS;
 
 const paymentRouter = express.Router({ mergeParams: true });
 
+paymentRouter.use(validateGroupCodeMiddleware);
 paymentRouter.use(touchGroupLastActiveMiddleware);
 
 paymentRouter.post('/', resetSettlementsMiddleware, createPaymentController);
