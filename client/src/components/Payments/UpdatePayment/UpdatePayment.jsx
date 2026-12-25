@@ -2,14 +2,13 @@ import { useState, useEffect } from "react";
 import { Button } from "@mui/material";
 import { IoArrowDownOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 import styles from "./UpdatePayment.module.css";
 import NAV_LINKS from "../../../constants/clientRouteLinks";
 import { useGroupContext } from "../../../context/GroupContext";
 import { useGlobalError } from "../../../context/ErrorContext.jsx";
-import API_URL from "../../../constants/apiConstants";
+import requestUpdateResource from "../../../api/common/requestUpdateResource.js";
 import { devLog, handleApiErrors } from "../../../utils/errorUtils";
 import PaymentAmountInput from "../PaymentAmountInput/PaymentAmountInput";
 import PaymentMakerSelect from "../PaymentMakerSelect/PaymentMakerSelect";
@@ -19,29 +18,31 @@ import RenderReactIcon from "../../RenderReactIcon/RenderReactIcon";
 import PaymentRecipientSelect from "../PaymentRecipientSelect/PaymentRecipientSelect";
 import STYLES from "../../../constants/stylesConstants";
 import SYSTEM from "../../../../../shared/constants/system/systemConstants.js";
+import API_ROUTES from "../../../../../shared/constants/api/apiRouteConstants.js";
+import PAYMENT_CONSTANTS from "../../../../../shared/constants/models/paymentConstants.js";
 
 const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
+const { PAYMENTS } = API_ROUTES;
+const { PAYMENT_FIELDS } = PAYMENT_CONSTANTS;
 const buttonStyles = STYLES;
 
 const UpdatePayment = ({ paymentDetails, navigateTo = INSTANT_SPLIT }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { showError } = useGlobalError();
-  const { activeGroupCode, groupMembers } = useGroupContext();
+  const { groupMembers } = useGroupContext();
 
   const {
     _id: paymentId,
-    paymentAmount: storedPaymentAmount,
-    paymentMaker: { userName: storedPaymentMakerName },
-    paymentRecipient: { userName: storedPaymentRecipientName },
+    amount: storedPaymentAmount,
+    maker: { _id: storedPaymentMakerId },
+    recipient: { _id: storedPaymentRecipientId },
   } = paymentDetails;
 
   const [paymentAmount, setPaymentAmount] = useState(storedPaymentAmount);
-  const [paymentMakerName, setPaymentMakerName] = useState(
-    storedPaymentMakerName,
-  );
-  const [paymentRecipientName, setPaymentRecipientName] = useState(
-    storedPaymentRecipientName,
+  const [paymentMakerId, setPaymentMakerId] = useState(storedPaymentMakerId);
+  const [paymentRecipientId, setPaymentRecipientId] = useState(
+    storedPaymentRecipientId,
   );
   const [formChanged, setFormChanged] = useState(false);
   const [error, setError] = useState(null);
@@ -49,21 +50,27 @@ const UpdatePayment = ({ paymentDetails, navigateTo = INSTANT_SPLIT }) => {
   const isSubmitButtonVisible =
     formChanged &&
     paymentAmount >= SYSTEM.MINIMUM_VALID_TRANSACTION_AMOUNT &&
-    paymentMakerName &&
-    paymentRecipientName;
+    paymentMakerId &&
+    paymentRecipientId;
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     setError(null);
 
+    if (paymentMakerId === paymentRecipientId) {
+      showError(
+        t(
+          "payments-router-conflict-error--payment-maker-and-recipient-can't-be-the-same-person",
+        ),
+      );
+      return;
+    }
+
     try {
-      const response = await axios.put(`${API_URL}/payments/${paymentId}`, {
-        groupCode: activeGroupCode,
-        paymentAmount,
-        paymentMakerName,
-        paymentRecipientName,
-        storedPaymentMakerName,
-        storedPaymentRecipientName,
+      const response = await requestUpdateResource(PAYMENTS.BASE, paymentId, {
+        [PAYMENT_FIELDS.AMOUNT]: paymentAmount,
+        [PAYMENT_FIELDS.MAKER]: paymentMakerId,
+        [PAYMENT_FIELDS.RECIPIENT]: paymentRecipientId,
       });
 
       devLog("Payment updated:", response);
@@ -83,17 +90,17 @@ const UpdatePayment = ({ paymentDetails, navigateTo = INSTANT_SPLIT }) => {
   useEffect(() => {
     const hasChanged =
       paymentAmount !== storedPaymentAmount ||
-      paymentMakerName !== storedPaymentMakerName ||
-      paymentRecipientName !== storedPaymentRecipientName;
+      paymentMakerId !== storedPaymentMakerId ||
+      paymentRecipientId !== storedPaymentRecipientId;
 
     setFormChanged(hasChanged);
   }, [
     paymentAmount,
-    paymentMakerName,
-    paymentRecipientName,
+    paymentMakerId,
+    paymentRecipientId,
     storedPaymentAmount,
-    storedPaymentMakerName,
-    storedPaymentRecipientName,
+    storedPaymentMakerId,
+    storedPaymentRecipientId,
   ]);
 
   return (
@@ -105,8 +112,8 @@ const UpdatePayment = ({ paymentDetails, navigateTo = INSTANT_SPLIT }) => {
       />
 
       <PaymentMakerSelect
-        paymentMakerName={paymentMakerName}
-        onPaymentMakerChange={setPaymentMakerName}
+        paymentMakerName={paymentMakerId}
+        onPaymentMakerChange={setPaymentMakerId}
         groupMembers={groupMembers}
         isUpdate
       />
@@ -123,8 +130,8 @@ const UpdatePayment = ({ paymentDetails, navigateTo = INSTANT_SPLIT }) => {
       </div>
 
       <PaymentRecipientSelect
-        paymentRecipientName={paymentRecipientName}
-        onRecipientChange={setPaymentRecipientName}
+        paymentRecipientName={paymentRecipientId}
+        onRecipientChange={setPaymentRecipientId}
         groupMembers={groupMembers}
         isUpdate
       />

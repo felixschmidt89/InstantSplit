@@ -10,9 +10,9 @@ import styles from "./RenderPaymentDetails.module.css";
  *
  * @param {Object} props - The component props.
  * @param {Object} props.paymentInfo - Payment information.
- * @param {number} props.paymentInfo.paymentAmount - The amount of the payment.
- * @param {Object} props.paymentInfo.paymentMaker - The user who made the payment.
- * @param {Object} props.paymentInfo.paymentRecipient - The user who received the payment.
+ * @param {number} props.paymentInfo.amount - The amount of the payment.
+ * @param {Object} props.paymentInfo.maker - The user who made the payment.
+ * @param {Object} props.paymentInfo.recipient - The user who received the payment.
  *  @param {string} props.groupCurrency - The currency of the group.
 
  * @returns {JSX.Element} React component. */
@@ -26,17 +26,13 @@ const RenderPaymentDetails = ({ paymentInfo, groupCurrency }) => {
           <span className={styles.key}>
             {t("render-payment-details-paid-by")}:
           </span>
-          <span className={styles.userName}>
-            {paymentInfo.paymentMaker.userName}
-          </span>
+          <span className={styles.userName}>{paymentInfo.maker.name}</span>
         </li>
         <li className={styles.listItem}>
           <span className={styles.key}>
             {t("render-payment-details-paid-to")}:
           </span>
-          <span className={styles.userName}>
-            {paymentInfo.paymentRecipient.userName}
-          </span>
+          <span className={styles.userName}>{paymentInfo.recipient.name}</span>
         </li>
       </ul>
     </div>

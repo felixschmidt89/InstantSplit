@@ -17,15 +17,21 @@ import styles from "./PaymentDetailsPage.module.css";
 import useFetchPaymentInfo from "../../hooks/useFetchPaymentInfo.jsx";
 import useApi from "../../hooks/api/useApi.jsx";
 import { useGlobalError } from "../../context/ErrorContext.jsx";
+import { useGroupContext } from "../../context/GroupContext.jsx";
 import fetchGroupCurrency from "../../api/groups/fetchGroupCurrency.js";
+import NAV_LINKS from "../../constants/clientRouteLinks.js";
+import COMMON_CONSTANTS from "../../../../shared/constants/models/commonConstants.js";
+
+const { COMMON_FIELDS } = COMMON_CONSTANTS;
 
 const PaymentDetailsPage = () => {
   const { t } = useTranslation();
   const { showError } = useGlobalError();
-  const { groupCode, itemId } = useParams();
+  const { paymentId } = useParams();
+  const { activeGroupCode: groupCode } = useGroupContext();
 
   const { paymentInfo, isFetched: isPaymentLoaded } =
-    useFetchPaymentInfo(itemId);
+    useFetchPaymentInfo(paymentId);
 
   const {
     data: currencyData,
@@ -39,7 +45,9 @@ const PaymentDetailsPage = () => {
 
   useEffect(() => {
     if (groupCode && !isCurrencyLoaded) {
-      executeFetchCurrency(groupCode).catch(showError);
+      executeFetchCurrency({ [COMMON_FIELDS.GROUP_CODE]: groupCode }).catch(
+        showError,
+      );
     }
   }, [groupCode, isCurrencyLoaded, executeFetchCurrency, showError]);
 
@@ -57,7 +65,7 @@ const PaymentDetailsPage = () => {
           <Emoji ariaLabel='payment emoji' emoji={emojiConstants.payment} />
         </span>
         <h1>
-          {paymentInfo.paymentAmount.toFixed(2)} {groupCurrency}
+          {paymentInfo.amount.toFixed(2)} {groupCurrency}
         </h1>
         <div className={styles.detailsBox}>
           <RenderPaymentDetails
@@ -72,12 +80,12 @@ const PaymentDetailsPage = () => {
         </div>
         {/* TODO: dont use strings */}
         <RouteButton
-          route={`update-payment/${groupCode}/${itemId}`}
+          route={NAV_LINKS.PAYMENT.UPDATE(paymentId)}
           buttonText={t("payment-details-edit-payment-button-text")}
           setPreviousRoute={true}
           endIcon='edit'
         />
-        <DeleteResource resourceId={itemId} resourceType='payments' />
+        <DeleteResource resourceId={paymentId} resourceType='payments' />
       </div>
     </main>
   );

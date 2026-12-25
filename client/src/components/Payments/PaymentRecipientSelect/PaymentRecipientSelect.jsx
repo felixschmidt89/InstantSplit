@@ -9,9 +9,9 @@ import styles from "./PaymentRecipientSelect.module.css";
  * Select component for selecting the payment recipient when creating or updating payments.
  *
  * @param {Object} props - The component props.
- * @param {string} props.paymentRecipientName - The name of the selected payment recipient.
+ * @param {string} props.paymentRecipientName - The id of the selected payment recipient.
  * @param {Function} props.onRecipientChange - Callback function to handle changes in the selected payment recipient.
- * @param {string[]} props.groupMembers - An array of group members to populate the options.
+ * @param {Object[]} props.groupMembers - An array of group members to populate the options.
  *  @param {boolean} props.isUpdate - Indicates whether it's an update. If true, field appears inactive on mount
  * @returns {JSX.Element} React component. */
 const PaymentRecipientSelect = ({
@@ -31,8 +31,8 @@ const PaymentRecipientSelect = ({
   };
 
   const options = groupMembers.map((member) => (
-    <option key={member} value={member}>
-      {member}
+    <option key={member._id} value={member._id}>
+      {member.name}
     </option>
   ));
 

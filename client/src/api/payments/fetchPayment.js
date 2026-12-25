@@ -1,25 +1,20 @@
-import apiClient from "../axiosInstance.js";
-
+import apiGet from "../utils/apiGet.js";
+import buildGroupConfig from "../buildGroupConfig.js";
 import API_ROUTES from "../../../../shared/constants/api/apiRouteConstants.js";
-import LOG_LEVELS from "../../../../shared/constants/system/loggerConstants.js";
-import debugLog from "../../../../shared/utils/debug/debugLog.js";
+import COMMON_CONSTANTS from "../../../../shared/constants/models/commonConstants.js";
 
-const { LOG_ERROR } = LOG_LEVELS;
-const { BASE } = API_ROUTES.PAYMENTS;
+const { PAYMENTS } = API_ROUTES;
+const { COMMON_FIELDS } = COMMON_CONSTANTS;
 
-const fetchPayment = async (paymentId) => {
-  try {
-    const { data } = await apiClient.get(`/${BASE}/${paymentId}`);
+const fetchPayment = (payload) => {
+  const {
+    [COMMON_FIELDS.ID]: paymentId,
+    [COMMON_FIELDS.GROUP_CODE]: groupCode,
+  } = payload;
 
-    return data;
-  } catch (error) {
-    debugLog(
-      "Error fetching payment info",
-      { error: error.message, paymentId },
-      LOG_ERROR,
-    );
-    throw error;
-  }
+  const url = `/${PAYMENTS.BASE}/${paymentId}`;
+
+  return apiGet(url, {}, buildGroupConfig(groupCode));
 };
 
 export default fetchPayment;
