@@ -4,15 +4,19 @@ import { useTranslation } from "react-i18next";
 // Components
 import CopyToClipboard from "../../CopyToClipboard/CopyToClipboard";
 
+// Constants
+import NAV_LINKS from "../../../constants/clientRouteLinks.js";
+
 // Styles
 import styles from "./GroupCodeExplanation.module.css";
+
+const { GROUP } = NAV_LINKS;
 
 // BASE URL
 const baseUrl = import.meta.env.VITE_REACT_APP_BASE_URL;
 
 type GroupCodeExplanationProps = {
-  // group name provided during group creation.
-  initialGroupName: string;
+  groupName: string;
   groupCode: string;
 };
 
@@ -20,13 +24,11 @@ type GroupCodeExplanationProps = {
  * Component for rendering explanation of the groupCode for accessing a group and providing related information to store it.
  */
 const GroupCodeExplanation = ({
-  initialGroupName,
+  groupName,
   groupCode,
 }: GroupCodeExplanationProps) => {
   const { t } = useTranslation();
-  // Force passing URL-encoded groupNames
-  const urlEncodedGroupName = encodeURIComponent(initialGroupName);
-  const invitationUrl = `${baseUrl}/join-instantsplit-group/${urlEncodedGroupName}/${groupCode}`;
+  const invitationUrl = `${baseUrl}${GROUP.JOIN_DE(groupName, groupCode)}`;
 
   return (
     <div className={styles.container}>

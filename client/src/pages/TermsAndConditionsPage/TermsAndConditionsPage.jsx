@@ -9,7 +9,7 @@ import useUserOrigin from "../../hooks/useUserOrigin"; // Import the new hook
 const TermsAndConditionsPage = () => {
   const { t } = useTranslation();
 
-  const { isInvitedUser, isOriginChecked } = useUserOrigin();
+  const { isFromInvitation, isOriginChecked } = useUserOrigin();
 
   return (
     <main>
@@ -17,8 +17,8 @@ const TermsAndConditionsPage = () => {
 
       {isOriginChecked && (
         <InAppNavigationBar
-          previousRoute={isInvitedUser}
-          back={!isInvitedUser}
+          previousRoute={isFromInvitation}
+          back={!isFromInvitation}
         />
       )}
 

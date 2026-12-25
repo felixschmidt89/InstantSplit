@@ -21,8 +21,9 @@ const apiClient = axios.create({
 apiClient.interceptors.request.use(
   (config) => {
     const groupCode = getActiveGroupCodeFromLocalStorage();
+    const hasOwnGroupCode = config.headers.has(GROUPCODE);
 
-    if (groupCode) {
+    if (groupCode && !hasOwnGroupCode) {
       config.headers[GROUPCODE] = groupCode;
     }
 
@@ -32,7 +33,7 @@ apiClient.interceptors.request.use(
       `API Request: ${config.method.toUpperCase()} ${config.url}`,
       {
         payload: hasPayload ? config.data : null,
-        headerAttached: Boolean(groupCode),
+        headerAttached: config.headers.has(GROUPCODE),
       },
       INFO,
     );

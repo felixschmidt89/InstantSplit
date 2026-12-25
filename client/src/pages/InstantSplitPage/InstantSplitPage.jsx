@@ -76,7 +76,7 @@ const InstantSplitPage = () => {
   }, [activeGroupCode, navigate]);
 
   useEffect(() => {
-    if (isValidated && !groupExists) {
+    if (isValidated && groupExists === false) {
       deleteGroupCodeFromLocalStorage(activeGroupCode);
       navigate(HOME);
     }

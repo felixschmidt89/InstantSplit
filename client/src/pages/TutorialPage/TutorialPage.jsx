@@ -37,10 +37,12 @@ function TutorialPage() {
               <RecommendedBrowsersExplanation />
             </div>
             <div className={styles.section}>
-              <GroupCodeExplanation
-                initialGroupName={groupData.group.initialGroupName}
-                groupCode={groupCode}
-              />
+              {groupData?.group && (
+                <GroupCodeExplanation
+                  groupName={groupData.group.name}
+                  groupCode={groupCode}
+                />
+              )}
             </div>
             <div className={styles.section}>
               <GroupBalanceAndHistoryExplanation />

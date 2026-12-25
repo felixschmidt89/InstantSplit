@@ -36,6 +36,8 @@ const DefaultAndUserSettingsBar = () => {
   const { groupData, isFetched } = useFetchGroupData(activeGroupCode);
 
   const group = groupData?.group;
+  // The links need a name in their path, also when the group can't be loaded.
+  const groupName = group?.name ?? activeGroupCode;
 
   const barClass = `${styles.userSettingsBar} ${
     isDefaultBarShown ? styles.showUserSettingsBar : styles.hideUserSettingsBar
@@ -43,11 +45,8 @@ const DefaultAndUserSettingsBar = () => {
 
   const invitationLink =
     i18n.language === "de"
-      ? GROUP.JOIN_DE(group?.initialGroupName || "", activeGroupCode)
-      : GROUP.JOIN_EN(
-          group?.initialGroupName || "",
-          activeGroupCode,
-        );
+      ? GROUP.JOIN_DE(groupName, activeGroupCode)
+      : GROUP.JOIN_EN(groupName, activeGroupCode);
 
   const fullInvitationLink = `${baseUrl}${invitationLink}`;
 
@@ -101,7 +100,7 @@ const DefaultAndUserSettingsBar = () => {
               <span className={styles.icon}>
                 {canWebShare ? (
                   <WebShareApiInvite
-                    groupName={group.groupName}
+                    groupName={groupName}
                     invitationLink={fullInvitationLink}
                   />
                 ) : (
@@ -116,10 +115,7 @@ const DefaultAndUserSettingsBar = () => {
                     translateX={isSlimDevice ? 0.5 : -0.3}
                     iconExplanationWidth={5}
                     iconExplanationTextAlignment='center'
-                    route={GROUP.SHARE(
-                      group.initialGroupName,
-                      activeGroupCode,
-                    )}
+                    route={GROUP.SHARE(groupName, activeGroupCode)}
                     {...addUserReactIconStyles}
                   />
                 )}
@@ -166,10 +162,7 @@ const DefaultAndUserSettingsBar = () => {
                 containerWidth={isVerySlimDevice ? "6" : "7"}
                 explanationText={t("main-bar-tutorial-icon-text")}
                 iconExplanationWidth='8'
-                route={GROUP.TUTORIAL(
-                  group?.initialGroupName,
-                  activeGroupCode,
-                )}
+                route={GROUP.TUTORIAL(groupName, activeGroupCode)}
                 iconSize={isVerySlimDevice ? 3 : 3.5}
                 iconScale={1.1}
                 translateY={0.1}
@@ -195,10 +188,7 @@ const DefaultAndUserSettingsBar = () => {
                 containerWidth={isVerySlimDevice ? "6" : "7"}
                 iconExplanationWidth='6'
                 explanationText={t("main-bar-leave-group-icon-text")}
-                route={GROUP.LEAVE(
-                  group?.groupName,
-                  activeGroupCode,
-                )}
+                route={GROUP.LEAVE(groupName, activeGroupCode)}
                 iconSize={isVerySlimDevice ? 3 : 3.5}
                 iconScale={1.1}
                 translateX={isVerySlimDevice ? 0 : -0.3}
