@@ -1,52 +1,56 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useRef, useState } from "react";
+import { useGroupContext } from "../../../context/GroupContext.jsx";
+import useEditPenVisibility from "../../../hooks/useEditPenVisibility.jsx";
+import ChangeResourceName from "../../ChangeResourceName/ChangeResourceName.jsx";
+import EditPenButton from "../../EditPenButton/EditPenButton.jsx";
+import RESOURCE from "../../../../../shared/constants/domain/resourceConstants.js";
 import styles from "./GroupMemberName.module.css";
-import ChangeResourceName from "../../ChangeResourceName/ChangeResourceName";
-import useFetchGroupMemberData from "../../../hooks/useFetchGroupMemberData";
-import EditPenButton from "../../EditPenButton/EditPenButton";
-import useEditPenVisibility from "../../../hooks/useEditPenVisibility";
 
-const GroupMemberName = ({ userId, groupCode }) => {
-  const { groupMemberData, isFetched: groupMemberDataIsFetched } =
-    useFetchGroupMemberData(userId);
-  const [groupMemberName, setGroupMemberName] = useState(null);
+// TODO: Rename this component to distinguish it from GroupMemberNames component
+const { RESOURCE_TYPES } = RESOURCE;
+const { MEMBER } = RESOURCE_TYPES;
+
+const GroupMemberName = ({ memberId }) => {
   const containerRef = useRef(null);
+  const { getMemberName, activeGroupCode, refreshGroupMembers } =
+    useGroupContext();
 
-  useEffect(() => {
-    if (groupMemberDataIsFetched) {
-      setGroupMemberName(groupMemberData?.userName || "");
-    }
-  }, [groupMemberDataIsFetched, groupMemberData]);
+  const [optimisticName, setOptimisticName] = useState(null);
 
   const { showEdit, handleIconClick, handleChange } = useEditPenVisibility(
     containerRef,
-    setGroupMemberName,
+    setOptimisticName,
   );
+
+  const handleNameUpdateSuccess = async (newName) => {
+    handleChange(newName);
+    await refreshGroupMembers();
+  };
+
+  const fetchedName = getMemberName(memberId);
+  const displayName = optimisticName ?? fetchedName;
 
   return (
     <div className={styles.container} ref={containerRef}>
-      {groupMemberDataIsFetched && (
-        <>
-          {showEdit ? (
-            <div className={styles.changeName}>
-              <ChangeResourceName
-                resourceId={userId}
-                resourceType='user'
-                resourceName={groupMemberName}
-                groupCode={groupCode}
-                inputWidth={20}
-                navigateToMain={false}
-                callback={handleChange}
-              />
-            </div>
-          ) : (
-            <h1 className={styles.groupMemberName}>
-              {groupMemberName}{" "}
-              <span className={styles.icon}>
-                <EditPenButton handleIconClick={handleIconClick} scale={1.1} />
-              </span>
-            </h1>
-          )}
-        </>
+      {showEdit ? (
+        <div className={styles.changeName}>
+          <ChangeResourceName
+            resourceId={memberId}
+            resourceType={MEMBER}
+            resourceName={displayName}
+            groupCode={activeGroupCode}
+            inputWidth={20}
+            enableRedirect={false}
+            callback={handleNameUpdateSuccess}
+          />
+        </div>
+      ) : (
+        <h1 className={styles.groupMemberName}>
+          {displayName}
+          <span className={styles.icon}>
+            <EditPenButton handleIconClick={handleIconClick} scale={1.1} />
+          </span>
+        </h1>
       )}
     </div>
   );

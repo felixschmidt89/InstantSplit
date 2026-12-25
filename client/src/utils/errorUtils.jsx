@@ -1,13 +1,10 @@
 import { StatusCodes } from "http-status-codes";
+import LOG_LEVELS from "../../../shared/constants/system/loggerConstants.js";
+import debugLog from "../../../shared/utils/debug/debugLog.js";
+
+const { LOG_ERROR } = LOG_LEVELS;
 
 // TODO: Delete devLog and use debugLog instead throughout the codebase
-/**
- * Utility function to log messages and/or errors in the development environment only.
- *
- * @param {string} [message="devLog"] - Message to be logged.
- * @param {*} [data] - Optional data to be logged. If an error object is provided, it will be logged as an error.
- * @returns {void}
- */
 export const devLog = (message = "devLog", data) => {
   if (process.env.NODE_ENV === "development") {
     if (data !== undefined) {
@@ -23,50 +20,59 @@ export const devLog = (message = "devLog", data) => {
 };
 
 /**
- * Handles API errors, sets the appropriate error translation and triggers displaying the error modal.
- * @param {object} error - The error object.
- * @param {function} setError - Function to set error state.
- * @param {string} router - The router name.
- * @param {function} displayErrorModal - Function to display error modal.
- * @param {function} t - Translation function.
+ * Maps API errors to translation keys and displays them.
+ * * @param {Object} error - The Axios error object
+ * @param {Function} setError - State setter for the local form error
+ * @param {string} scope - The translation scope (e.g., 'groups', 'members')
+ * @param {Function} displayErrorModal - Function to trigger global error UI
+ * @param {Function} t - i18next translation function
  */
 export const handleApiErrors = (
   error,
   setError,
-  router,
+  scope,
   displayErrorModal,
   t,
 ) => {
-  if (!error) {
-    throw new Error("Invalid error object provided.");
+  if (!error.response) {
+    const genericMessage = t("generic-error-message");
+    setError(genericMessage);
+    displayErrorModal(genericMessage);
+    return;
   }
 
-  if (error.response) {
-    devLog("error.response:", error.response);
+  const { status, data } = error.response;
 
-    let errorType;
+  const serverErrorCode = data?.code;
 
-    switch (error.response.status) {
-      case StatusCodes.UNPROCESSABLE_ENTITY:
-        errorType = `${t(`${router}-router-unprocessable-error-${error.response.data.errors[0].replaceAll(" ", "-").replaceAll(".", "").toLowerCase()}`)}`;
-        break;
-      case StatusCodes.CONFLICT:
-        errorType = `${t(`${router}-router-conflict-error-${error.response.data.message.replaceAll(" ", "-").replaceAll(".", "").toLowerCase()}`)}`;
-        break;
-      case StatusCodes.BAD_REQUEST:
-        errorType = `${t(`${router}-router-bad-request-error-${error.response.data.message.replaceAll(" ", "-").replaceAll(".", "").toLowerCase()}`)}`;
+  let translationKey;
 
-        break;
+  if (serverErrorCode) {
+    translationKey = t(`${scope}.${serverErrorCode}`, {
+      defaultValue: t(serverErrorCode, {
+        defaultValue: t("generic-error-message"),
+      }),
+    });
+  } else {
+    switch (status) {
       case StatusCodes.NOT_FOUND:
-        errorType = `${t(`${router}-router-not-found-error-${error.response.data.message.replaceAll(" ", "-").replaceAll(".", "").toLowerCase()}`)}`;
-
+        translationKey = t("errors.not-found");
+        break;
+      case StatusCodes.TOO_MANY_REQUESTS:
+        translationKey = t("errors.too-many-requests");
         break;
       default:
-        errorType = t(`generic-error-message`);
+        translationKey = t("generic-error-message");
         break;
     }
-
-    setError(errorType);
-    displayErrorModal();
   }
+
+  debugLog(
+    `API Error handled [${status}]: ${serverErrorCode || "No Code"}`,
+    data,
+    LOG_ERROR,
+  );
+
+  setError(translationKey);
+  displayErrorModal(translationKey);
 };

@@ -1,18 +1,14 @@
-// React and Third-Party Libraries
-import React from "react";
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-// Constants and Utils
-import emojiConstants from "../../constants/emojiConstants";
-import { devLog } from "../../utils/errorUtils";
-
-// Hooks
+import { useGroupContext } from "../../context/GroupContext";
+import { useGlobalError } from "../../context/ErrorContext.jsx";
 import useFetchExpenseInfo from "../../hooks/useFetchExpenseInfo";
-import useFetchGroupMembers from "../../hooks/useFetchGroupMembers";
-import useFetchGroupCurrency from "../../hooks/useFetchGroupCurrency";
+import useApi from "../../hooks/api/useApi.jsx";
 
-//Components
+import fetchGroupCurrency from "../../api/groups/fetchGroupCurrency.js";
+
 import HelmetMetaTagsNetlify from "../../components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify";
 import Spinner from "../../components/Spinner/Spinner";
 import RouteButton from "../../components/InAppNavigation/RouteButton/RouteButton";
@@ -21,50 +17,88 @@ import RenderExpenseDetails from "../../components/Expenses/RenderExpenseDetails
 import RenderResourceCreated from "../../components/RenderResourceCreated/RenderResourceCreated";
 import DeleteResource from "../../components/DeleteResource/DeleteResource";
 import InAppNavigation from "../../components/InAppNavigation/InAppNavigationBar/InAppNavigationBar";
-import Emoji from "../../components/Emoji/Emoji";
+import Emoji from "../../components/Emoji/Emoji.jsx";
 
-// Styles
+import NAV_LINKS from "../../constants/clientRouteLinks.js";
+import COMMON_CONSTANTS from "../../../../shared/constants/models/commonConstants.js";
+import emojiConstants from "../../constants/emojiConstants";
+import LOG_LEVELS from "../../../../shared/constants/system/loggerConstants.js";
+import debugLog from "../../../../shared/utils/debug/debugLog";
+
 import styles from "./ExpenseDetailsPage.module.css";
 
-const ExpenseDetailsPage = () => {
-  const { groupCode, itemId } = useParams();
-  const { groupCurrency, isFetched: currencyInfoIsFetched } =
-    useFetchGroupCurrency(groupCode);
-  const { expenseInfo, isFetched: expenseInfoIsFetched } =
-    useFetchExpenseInfo(itemId);
-  const { groupMembers, isFetched: groupMembersIsFetched } =
-    useFetchGroupMembers(groupCode);
-  const { t } = useTranslation();
+const { INFO } = LOG_LEVELS;
+const { COMMON_FIELDS } = COMMON_CONSTANTS;
 
-  devLog("ExpenseInfo fetched", expenseInfo);
-  devLog("Group currency fetched:", currencyInfoIsFetched);
-  devLog("Group members fetched", groupMembers);
+const ExpenseDetailsPage = () => {
+  const { t } = useTranslation();
+  const { showError } = useGlobalError();
+  const { expenseId } = useParams();
+
+  const {
+    activeGroupCode: groupCode,
+    groupMembers,
+    isFetched: groupMembersIsFetched,
+  } = useGroupContext();
+
+  const {
+    data: currencyData,
+    isFetched: currencyInfoIsFetched,
+    execute: executeFetchCurrency,
+  } = useApi(fetchGroupCurrency);
+
+  const { expenseInfo, isFetched: expenseInfoIsFetched } =
+    useFetchExpenseInfo(expenseId);
+
+  const groupCurrency = currencyData?.currency || null;
+
+  useEffect(() => {
+    if (groupCode && !currencyInfoIsFetched) {
+      executeFetchCurrency({ [COMMON_FIELDS.GROUP_CODE]: groupCode }).catch(
+        showError,
+      );
+    }
+  }, [groupCode, currencyInfoIsFetched, executeFetchCurrency, showError]);
+
+  debugLog("ExpenseInfo fetched", { expenseInfo }, INFO);
+  debugLog("Group currency fetched:", { currencyInfoIsFetched }, INFO);
+  debugLog("Group members fetched", { count: groupMembers?.length }, INFO);
+
+  const isPageLoading =
+    !expenseInfoIsFetched ||
+    !currencyInfoIsFetched ||
+    !groupMembersIsFetched ||
+    !expenseInfo;
+
+  const allGroupMembersBenefitFromExpense =
+    groupMembers?.length === expenseInfo?.beneficiaries?.length;
 
   return (
     <main>
       <HelmetMetaTagsNetlify title={t("expense-details-page-title")} />
       <InAppNavigation back={true} />
-      {expenseInfoIsFetched &&
-      currencyInfoIsFetched &&
-      groupMembersIsFetched ? (
+
+      {isPageLoading ? (
+        <Spinner />
+      ) : (
         <div className={styles.container}>
           <div className={styles.emoji}>
             <Emoji ariaLabel={"expense emoji"} emoji={emojiConstants.expense} />
           </div>
-          <h1>{expenseInfo.expenseDescription}</h1>
+
+          <h1>{expenseInfo.description}</h1>
+
           <div className={styles.detailsBox}>
             <RenderExpenseDetails
               expenseInfo={expenseInfo}
               groupCurrency={groupCurrency}
-              expenseAmountPerBeneficiary={
-                expenseInfo.expenseAmountPerBeneficiary
-              }
-              expenseBeneficiaries={expenseInfo.expenseBeneficiaries}
+              expenseAmountPerBeneficiary={expenseInfo.amountPerBeneficiary}
+              expenseBeneficiaries={expenseInfo.beneficiaries}
             />
             <RenderExpenseBeneficiaries
-              expenseBeneficiaries={expenseInfo.expenseBeneficiaries}
+              expenseBeneficiaries={expenseInfo.beneficiaries}
               allGroupMembersBenefitFromExpense={
-                groupMembers.length === expenseInfo.expenseBeneficiaries.length
+                allGroupMembersBenefitFromExpense
               }
             />
             <RenderResourceCreated
@@ -72,16 +106,15 @@ const ExpenseDetailsPage = () => {
               updatedAt={expenseInfo.updatedAt}
             />
           </div>
+
           <RouteButton
-            route={`update-expense/${groupCode}/${itemId}`}
+            route={NAV_LINKS.EXPENSE.UPDATE(expenseId)}
             buttonText={t("expense-details-edit-expense-button-text")}
             setPreviousRoute={true}
             endIcon={"edit"}
           />
-          <DeleteResource resourceId={itemId} resourceType='expenses' />
+          <DeleteResource resourceId={expenseId} resourceType='expenses' />
         </div>
-      ) : (
-        <Spinner />
       )}
     </main>
   );

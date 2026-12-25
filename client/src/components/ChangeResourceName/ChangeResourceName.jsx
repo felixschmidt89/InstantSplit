@@ -1,17 +1,16 @@
-import React, { useRef, useState } from "react";
-import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { devLog, handleApiErrors } from "../../utils/errorUtils";
-import { submitOnEnterClick } from "../../utils/formUtils";
-import { sendFormSubmitButtonStyles } from "../../constants/stylesConstants";
-import useErrorModalVisibility from "../../hooks/useErrorModalVisibility";
-import FormSubmitButton from "../FormSubmitButton/FormSubmitButton";
-import ErrorModal from "../ErrorModal/ErrorModal";
-import { ROUTES } from "../../constants/routesConstants";
+import { useGlobalError } from "../../context/ErrorContext.jsx";
+import { submitOnEnter } from "../../utils/form/submitOnEnter.js";
+import NAV_LINKS from "../../constants/clientRouteLinks.js";
+import FormSubmitButton from "../FormSubmitButton/FormSubmitButton.jsx";
 import styles from "./ChangeResourceName.module.css";
+import useUpdateResource from "../../hooks/useUpdateResource.jsx";
+import STYLES from "../../constants/stylesConstants.jsx";
 
-import { API_URL } from "@client-constants/apiConstants";
+const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
+const { sendFormSubmitButtonStyles } = STYLES;
+
 const ChangeResourceName = ({
   resourceId,
   resourceType,
@@ -19,93 +18,63 @@ const ChangeResourceName = ({
   groupCode,
   headerText,
   inputWidth = 20,
-  navigateToMain = true,
+  enableRedirect = true,
+  redirectRoute = INSTANT_SPLIT,
   callback,
 }) => {
   const inputRef = useRef(null);
-  const navigate = useNavigate();
   const { t } = useTranslation();
 
-  const storedResourceName = resourceName;
-  const [newResourceName, setNewResourceName] = useState(storedResourceName);
-  const [error, setError] = useState(null);
+  const { showError } = useGlobalError();
 
-  const { isErrorModalVisible, displayErrorModal, handleCloseErrorModal } =
-    useErrorModalVisibility();
-
+  const [newResourceName, setNewResourceName] = useState(resourceName);
   const pluralResourceType = `${resourceType}s`;
 
-  const handleFormSubmit = async (e) => {
-    e.preventDefault();
-    setError(null);
+  const updatePayload = {
+    [`${resourceType}Id`]: resourceId,
+    [`${resourceType}Name`]: newResourceName,
+    groupCode,
+  };
+
+  const { updateResource, error: hookError } = useUpdateResource(
+    pluralResourceType,
+    resourceId,
+    enableRedirect ? redirectRoute : undefined,
+    () => callback?.(newResourceName),
+  );
+
+  const handleFormSubmit = async (event) => {
+    event.preventDefault();
+
     try {
-      const payload = {
-        [resourceType]: resourceId,
-        [`${resourceType}Name`]: newResourceName,
-        groupCode: groupCode,
-      };
-
-      const response = await axios.patch(
-        `${API_URL}/${pluralResourceType}/${resourceId}`,
-        payload,
-      );
-
-      devLog(`${resourceType} name updated:`, response);
-
-      if (navigateToMain) {
-        navigate(ROUTES.INSTANT_SPLIT);
-      }
-      callback?.(newResourceName);
-
-      inputRef.current.classList.remove(styles.active);
-      inputRef.current.blur();
-    } catch (error) {
-      if (error.response) {
-        handleApiErrors(
-          error,
-          setError,
-          pluralResourceType,
-          displayErrorModal,
-          t,
-        );
-      } else {
-        setError(t("generic-error-message"));
-        devLog(`Error updating ${resourceType} name:`, error);
-        displayErrorModal();
-      }
+      await updateResource(updatePayload);
+      inputRef.current?.blur();
+    } catch (apiError) {
+      showError(hookError ? t(hookError) : t("generic-error-message"));
     }
   };
 
-  const handleInputClick = () => {
-    inputRef.current.classList.add(styles.active);
-  };
-
-  const handleKeyDown = (e) => {
-    submitOnEnterClick(e, handleFormSubmit);
+  const handleInputChange = (event) => {
+    setNewResourceName(event.target.value);
   };
 
   return (
     <div className={styles.container}>
       {headerText && <h2 className={styles.header}>{headerText}</h2>}
+
       <form onSubmit={handleFormSubmit}>
         <input
-          className={`${styles.inputField} ${styles.idleOnMount}`}
+          className={`${styles.inputField} ${styles.idleOnMount || ""}`.trim()}
           type='text'
           value={newResourceName}
-          onClick={handleInputClick}
-          onChange={(e) => setNewResourceName(e.target.value)}
-          placeholder={storedResourceName}
+          onChange={handleInputChange}
+          placeholder={resourceName}
           style={{ width: `${inputWidth}rem` }}
           ref={inputRef}
-          onKeyDown={handleKeyDown}
+          onKeyDown={submitOnEnter(handleFormSubmit)}
         />
         <FormSubmitButton {...sendFormSubmitButtonStyles} />
       </form>
-      <ErrorModal
-        error={error}
-        onClose={handleCloseErrorModal}
-        isVisible={isErrorModalVisible}
-      />
     </div>
   );
 };

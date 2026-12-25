@@ -1,127 +1,162 @@
-import React from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "@mui/material/styles";
-import muiTheme from "./themes/muiTheme";
-import Footer from "./components/Footer/Footer";
-import PageNotFoundPage from "./pages/PageNotFound/PageNotFoundPage";
-import HomePage from "./pages/HomePage/HomePage";
-import OnboardingCreateGroupPage from "./pages/OnboardingCreateGroupPage/OnboardingCreateGroupPage";
-import InstantSplitPage from "./pages/InstantSplitPage/InstantSplitPage";
-import CreateExpensePage from "./pages/CreateExpensePage/CreateExpensePage";
-import CreatePaymentPage from "./pages/CreatePaymentPage/CreatePaymentPage";
-import ExpenseDetailsPage from "./pages/ExpenseDetailsPage/ExpenseDetailsPage";
-import PaymentDetailsPage from "./pages/PaymentDetailsPage/PaymentDetailsPage";
-import OnboardingGroupSettingsPage from "./pages/OnboardingGroupSettingsPage/OnboardingGroupSettingsPage";
-import ValidateProvidedGroupCodePage from "./pages/ValidateProvidedGroupCodePage/ValidateProvidedGroupCodePage";
-import LegalNoticePage from "./pages/LegalNoticePage/LegalNoticePage";
-import TutorialPage from "./pages/TutorialPage/TutorialPage";
-import UpdateExpensePage from "./pages/UpdateExpensePage/UpdateExpensePage";
-import UpdatePaymentPage from "./pages/UpdatePaymentPage/UpdatePaymentPage";
-import TermsAndConditionsPage from "./pages/TermsAndConditionsPage/TermsAndConditionsPage";
-import EnterGroupCodePage from "./pages/EnterGroupCodePage/EnterGroupCodePage";
-import ManageGroupsPage from "./pages/ManageGroupsPage/ManageGroupsPage";
-import GroupSettingsPage from "./pages/GroupSettingsPage/GroupSettingsPage";
-import ContactPage from "./pages/ContactPage/ContactPage";
-import ShareGroupInvitationPage from "./pages/ShareGroupInvitationPage/ShareGroupInvitationPage";
-import LeaveGroupPage from "./pages/LeaveGroupPage/LeaveGroupPage";
-import JoinGroupDEPage from "./pages/JoinGroupDEPage/JoinGroupDEPage";
-import JoinGroupENPage from "./pages/JoinGroupENPage/JoinGroupENPage";
-import CreateGroupMemberPage from "./pages/CreateGroupMemberPage/CreateGroupMemberPage";
-import SettleExpensesPage from "./pages/SettleExpensesPage/SettleExpensesPage";
-import GroupMemberDetailsPage from "./pages/GroupMemberDetailsPage/GroupMemberDetailsPage";
-import GroupMemberTransactionHistoryPage from "./pages/GroupMemberTransactionHistoryPage/GroupMemberTransactionHistoryPage";
-import { ROUTES } from "./constants/routesConstants";
+
+import GroupContextWrapper from "./wrappers/GroupContextWrapper.jsx";
+
+import Footer from "./components/Footer/Footer.jsx";
+import PageNotFoundPage from "./pages/PageNotFound/PageNotFoundPage.jsx";
+import HomePage from "./pages/HomePage/HomePage.jsx";
+import OnboardingCreateGroupPage from "./pages/OnboardingCreateGroupPage/OnboardingCreateGroupPage.jsx";
+import InstantSplitPage from "./pages/InstantSplitPage/InstantSplitPage.jsx";
+import CreateExpensePage from "./pages/CreateExpensePage/CreateExpensePage.jsx";
+import CreatePaymentPage from "./pages/CreatePaymentPage/CreatePaymentPage.jsx";
+import ExpenseDetailsPage from "./pages/ExpenseDetailsPage/ExpenseDetailsPage.jsx";
+import PaymentDetailsPage from "./pages/PaymentDetailsPage/PaymentDetailsPage.jsx";
+import OnboardingGroupSettingsPage from "./pages/OnboardingGroupSettingsPage/OnboardingGroupSettingsPage.jsx";
+import LegalNoticePage from "./pages/LegalNoticePage/LegalNoticePage.jsx";
+import TutorialPage from "./pages/TutorialPage/TutorialPage.jsx";
+import UpdateExpensePage from "./pages/UpdateExpensePage/UpdateExpensePage.jsx";
+import UpdatePaymentPage from "./pages/UpdatePaymentPage/UpdatePaymentPage.jsx";
+import TermsAndConditionsPage from "./pages/TermsAndConditionsPage/TermsAndConditionsPage.jsx";
+import ManageGroupsPage from "./pages/ManageGroupsPage/ManageGroupsPage.jsx";
+import GroupSettingsPage from "./pages/GroupSettingsPage/GroupSettingsPage.jsx";
+import ShareGroupInvitationPage from "./pages/ShareGroupInvitationPage/ShareGroupInvitationPage.jsx";
+import LeaveGroupPage from "./pages/LeaveGroupPage/LeaveGroupPage.jsx";
+import JoinGroupDEPage from "./pages/JoinGroupDEPage/JoinGroupDEPage.jsx";
+import JoinGroupENPage from "./pages/JoinGroupENPage/JoinGroupENPage.jsx";
+import CreateGroupMemberPage from "./pages/CreateGroupMemberPage/CreateGroupMemberPage.jsx";
+import SettleExpensesPage from "./pages/SettleExpensesPage/SettleExpensesPage.jsx";
+import GroupMemberDetailsPage from "./pages/GroupMemberDetailsPage/GroupMemberDetailsPage.jsx";
+import GroupMemberTransactionHistoryPage from "./pages/GroupMemberTransactionHistoryPage/GroupMemberTransactionHistoryPage.jsx";
+
+import CLIENT_STATIC_ROUTES from "./constants/clientStaticRoutesConstants.js";
+import CLIENT_DYNAMIC_ROUTES from "./constants/clientDynamicRoutesConstants.js";
+import { GroupProvider } from "./context/GroupContext.jsx";
+import { ErrorProvider } from "./context/ErrorContext.jsx";
 import "./App.css";
+import muiTheme from "./themes/muiTheme.jsx";
+
+const {
+  LEGAL_NOTICE,
+  ONBOARDING_GROUP_SETTINGS,
+  ONBOARDING_CREATE_GROUP,
+  INSTANT_SPLIT,
+  MANAGE_GROUPS,
+  TERMS_AND_CONDITIONS,
+  CREATE_MEMBERS,
+  SETTLE_EXPENSES,
+  GROUP_SETTINGS,
+  CREATE_EXPENSE,
+  CREATE_PAYMENT,
+} = CLIENT_STATIC_ROUTES;
+
+const {
+  JOIN_GROUP_DE,
+  JOIN_GROUP_EN,
+  TUTORIAL,
+  SHARE_GROUP,
+  LEAVE_GROUP,
+  EXPENSE_DETAILS,
+  PAYMENT_DETAILS,
+  MEMBER_DETAILS,
+  MEMBER_TRANSACTION_HISTORY,
+  UPDATE_EXPENSE,
+  UPDATE_PAYMENT,
+  NOT_FOUND,
+} = CLIENT_DYNAMIC_ROUTES.PATTERNS;
 
 const App = () => {
   return (
     <ThemeProvider theme={muiTheme}>
-      <BrowserRouter>
-        <HelmetProvider>
-          <Routes>
-            <Route index element={<HomePage />} />
-            <Route path={ROUTES.LEGAL_NOTICE} element={<LegalNoticePage />} />
-            <Route
-              path={ROUTES.ONBOARDING.GROUP_SETTINGS}
-              element={<OnboardingGroupSettingsPage />}
-            />
-            <Route
-              path={ROUTES.ONBOARDING.CREATE_GROUP}
-              element={<OnboardingCreateGroupPage />}
-            />
-            <Route
-              path={ROUTES.ONBOARDING.ENTER_GROUPCODE}
-              element={<EnterGroupCodePage />}
-            />
-            <Route
-              path={ROUTES.VALIDATORS.GROUPCODE}
-              element={<ValidateProvidedGroupCodePage />}
-            />
-            <Route path={ROUTES.JOIN_GROUP.DE} element={<JoinGroupDEPage />} />
-            <Route path={ROUTES.JOIN_GROUP.EN} element={<JoinGroupENPage />} />
-            <Route path={ROUTES.TUTORIAL} element={<TutorialPage />} />
-            <Route path={ROUTES.INSTANT_SPLIT} element={<InstantSplitPage />} />
-            <Route
-              path={ROUTES.EXPENSE.CREATE}
-              element={<CreateExpensePage />}
-            />
-            <Route
-              path={ROUTES.EXPENSE.UPDATE}
-              element={<UpdateExpensePage />}
-            />
-            <Route
-              path={ROUTES.PAYMENT.CREATE}
-              element={<CreatePaymentPage />}
-            />
-            <Route
-              path={ROUTES.PAYMENT.UPDATE}
-              element={<UpdatePaymentPage />}
-            />
-            <Route
-              path={ROUTES.MEMBERS.CREATE}
-              element={<CreateGroupMemberPage />}
-            />
-            <Route
-              path={ROUTES.SETTLE_EXPENSES}
-              element={<SettleExpensesPage />}
-            />
-            <Route
-              path={ROUTES.MEMBERS.DETAILS}
-              element={<GroupMemberDetailsPage />}
-            />
-            <Route
-              path={ROUTES.MEMBERS.TRANSACTION_HISTORY}
-              element={<GroupMemberTransactionHistoryPage />}
-            />
-            <Route
-              path={ROUTES.PAYMENT.DETAILS}
-              element={<PaymentDetailsPage />}
-            />
-            <Route
-              path={ROUTES.EXPENSE.DETAILS}
-              element={<ExpenseDetailsPage />}
-            />
-            <Route path={ROUTES.LEAVE_GROUP} element={<LeaveGroupPage />} />
-            <Route
-              path={ROUTES.SHARE_GROUP}
-              element={<ShareGroupInvitationPage />}
-            />
-            <Route path={ROUTES.MANAGE_GROUPS} element={<ManageGroupsPage />} />
-            <Route path={ROUTES.CONTACT} element={<ContactPage />} />
-            <Route
-              path={ROUTES.GROUP_SETTINGS}
-              element={<GroupSettingsPage />}
-            />
-            <Route
-              path={ROUTES.TERMS_AND_CONDITIONS}
-              element={<TermsAndConditionsPage />}
-            />
-            <Route path={ROUTES.NOT_FOUND} element={<PageNotFoundPage />} />
-          </Routes>
-          <Footer />
-        </HelmetProvider>
-      </BrowserRouter>
+      <ErrorProvider>
+        <GroupProvider>
+          <BrowserRouter
+            future={{
+              v7_startTransition: true,
+              v7_relativeSplatPath: true,
+            }}>
+            <HelmetProvider>
+              <Routes>
+                <Route index element={<HomePage />} />
+                <Route path={LEGAL_NOTICE} element={<LegalNoticePage />} />
+                <Route
+                  path={ONBOARDING_GROUP_SETTINGS}
+                  element={<OnboardingGroupSettingsPage />}
+                />
+                <Route
+                  path={ONBOARDING_CREATE_GROUP}
+                  element={<OnboardingCreateGroupPage />}
+                />
+                <Route path={INSTANT_SPLIT} element={<InstantSplitPage />} />
+                <Route path={MANAGE_GROUPS} element={<ManageGroupsPage />} />
+                <Route
+                  path={TERMS_AND_CONDITIONS}
+                  element={<TermsAndConditionsPage />}
+                />
+                <Route path={JOIN_GROUP_DE} element={<JoinGroupDEPage />} />
+                <Route path={JOIN_GROUP_EN} element={<JoinGroupENPage />} />
+                <Route path={TUTORIAL} element={<TutorialPage />} />
+
+                <Route element={<GroupContextWrapper />}>
+                  <Route
+                    path={MEMBER_TRANSACTION_HISTORY}
+                    element={<GroupMemberTransactionHistoryPage />}
+                  />
+                  <Route
+                    path={MEMBER_DETAILS}
+                    element={<GroupMemberDetailsPage />}
+                  />
+                  <Route
+                    path={UPDATE_EXPENSE}
+                    element={<UpdateExpensePage />}
+                  />
+                  <Route
+                    path={UPDATE_PAYMENT}
+                    element={<UpdatePaymentPage />}
+                  />
+                  <Route
+                    path={PAYMENT_DETAILS}
+                    element={<PaymentDetailsPage />}
+                  />
+                  <Route
+                    path={EXPENSE_DETAILS}
+                    element={<ExpenseDetailsPage />}
+                  />
+                  <Route path={LEAVE_GROUP} element={<LeaveGroupPage />} />
+                  <Route
+                    path={SHARE_GROUP}
+                    element={<ShareGroupInvitationPage />}
+                  />
+
+                  <Route
+                    path={CREATE_EXPENSE}
+                    element={<CreateExpensePage />}
+                  />
+                  <Route
+                    path={CREATE_PAYMENT}
+                    element={<CreatePaymentPage />}
+                  />
+                  <Route
+                    path={CREATE_MEMBERS}
+                    element={<CreateGroupMemberPage />}
+                  />
+                  <Route
+                    path={SETTLE_EXPENSES}
+                    element={<SettleExpensesPage />}
+                  />
+                  <Route
+                    path={GROUP_SETTINGS}
+                    element={<GroupSettingsPage />}
+                  />
+                </Route>
+                <Route path={NOT_FOUND} element={<PageNotFoundPage />} />
+              </Routes>
+              <Footer />
+            </HelmetProvider>
+          </BrowserRouter>
+        </GroupProvider>
+      </ErrorProvider>
     </ThemeProvider>
   );
 };

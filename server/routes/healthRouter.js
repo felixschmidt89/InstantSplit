@@ -1,9 +1,12 @@
 import express from 'express';
-import { checkHealth } from '../controllers/healthController.js';
 
-const router = express.Router();
+import checkHealthController from '../controllers/health/checkHealthController.js';
+import API_ROUTES from '../../shared/constants/api/apiRouteConstants.js';
 
-// Check if server responds
-router.get('/check', checkHealth);
+const { HEALTH } = API_ROUTES;
 
-export default router;
+const healthRouter = express.Router();
+
+healthRouter.get(`/${HEALTH.CHECK}`, checkHealthController);
+
+export default healthRouter;

@@ -1,40 +1,62 @@
-import { INACTIVE_DAYS } from '../../constants/dataConstants.js';
+import SYSTEM from '../../../shared/constants/system/systemConstants.js';
+import LOG_LEVELS from '../../../shared/constants/system/loggerConstants.js';
 import Expense from '../../models/Expense.js';
 import Group from '../../models/Group.js';
 import Payment from '../../models/Payment.js';
-import User from '../../models/User.js';
+import Member from '../../models/Member.js';
+import Settlement from '../../models/Settlement.js';
+import debugLog from '../../../shared/utils/debug/debugLog.js';
+
+const { GROUP_INACTIVITY_THRESHOLD_DAYS, DATA_PURGE_EXCLUDED_GROUP_CODES } =
+  SYSTEM;
+const { INFO, LOG_ERROR, SUCCESS } = LOG_LEVELS;
 
 const purgeInactiveGroups = async () => {
-  // Set cutoffDate
-  const cutoffDate = new Date();
-  cutoffDate.setDate(cutoffDate.getDate() - INACTIVE_DAYS);
+  const expirationDate = new Date();
+  expirationDate.setDate(
+    expirationDate.getDate() - GROUP_INACTIVITY_THRESHOLD_DAYS,
+  );
 
-  const excludedGroupCodes = ['UO99CWXD', '7DCAG3YZ'];
+  debugLog(
+    `Initializing purge. Inactivity Threshold: ${GROUP_INACTIVITY_THRESHOLD_DAYS} days. Excluded Groups: ${DATA_PURGE_EXCLUDED_GROUP_CODES.join(', ')}`,
+    INFO,
+  );
 
   try {
-    console.log('Find groups to purge');
-    const groupsToPurge = await Group.find({
-      groupCode: { $nin: excludedGroupCodes }, // exclude specified groups
-      lastActive: { $lt: cutoffDate },
-      inactiveDataPurge: true, // exclude groups with deactivated auto purge
-    });
+    const expiredGroups = await Group.find({
+      groupCode: { $nin: DATA_PURGE_EXCLUDED_GROUP_CODES },
+      lastActive: { $lt: expirationDate },
+      inactiveDataPurge: true,
+    }).select('groupCode');
 
-    let purgedCount = 0;
+    const hasExpiredGroups = Boolean(expiredGroups?.length);
 
-    for (const group of groupsToPurge) {
-      // Delete associated Payment, User, and Expense documents
-      await Payment.deleteMany({ groupCode: group.groupCode });
-      await User.deleteMany({ groupCode: group.groupCode });
-      await Expense.deleteMany({ groupCode: group.groupCode });
-
-      // Delete the Group document itself
-      await Group.deleteOne({ _id: group._id });
-      purgedCount += 1;
+    if (!hasExpiredGroups) {
+      debugLog('No inactive groups found to purge.', INFO);
+      return;
     }
 
-    console.log(`Purging complete. ${purgedCount} groups purged.`);
+    const expiredGroupCodes = expiredGroups.map((group) => group.groupCode);
+
+    debugLog(
+      `Purge started. Deleting data for ${expiredGroupCodes.length} expired groups...`,
+      INFO,
+    );
+
+    await Promise.all([
+      Payment.deleteMany({ groupCode: { $in: expiredGroupCodes } }),
+      Member.deleteMany({ groupCode: { $in: expiredGroupCodes } }),
+      Expense.deleteMany({ groupCode: { $in: expiredGroupCodes } }),
+      Settlement.deleteMany({ groupCode: { $in: expiredGroupCodes } }),
+      Group.deleteMany({ groupCode: { $in: expiredGroupCodes } }),
+    ]);
+
+    debugLog(
+      `Purging complete. ${expiredGroupCodes.length} groups and their associated data removed.`,
+      SUCCESS,
+    );
   } catch (error) {
-    console.error('Error purging inactive groups:', error);
+    debugLog('Error during bulk purging of expired groups:', LOG_ERROR, error);
   }
 };
 

@@ -1,82 +1,86 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { usePWAInstall } from "react-use-pwa-install";
 import { useTranslation } from "react-i18next";
-
-import { shouldShowPwaPrompt as showPwaPrompt } from "@client-utils/user";
-import { devLog } from "@client-utils/errorUtils";
-import {
-  deleteNestedPreviousRoute,
-  deletePreviousRoute,
-  getActiveGroupCode,
-  getStoredView,
-  setStoredView,
-  deleteGroupCode,
-} from "@client-utils/localStorage";
-
-import { LEGACY_VIEW_TYPES, VIEW_TYPES } from "@client-constants/viewConstants";
-import { ROUTES } from "@client-constants/routesConstants";
-
-import useFetchGroupData from "@hooks/useFetchGroupData";
-import useValidateGroupExistence from "@hooks/useValidateGroupCodeExistence";
-import useGetClientDeviceAndPwaInfo from "@hooks/useGetClientDeviceAndPwaInfo";
-
-import HelmetMetaTagsNetlify from "@components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify";
-import SwitchViewButtonsBar from "@components/GroupBalancesAndHistory/SwitchViewButtonsBar/SwitchViewButtonsBar";
-import RenderGroupHistory from "@components/GroupBalancesAndHistory/GroupHistory/RenderGroupHistory/RenderGroupHistory";
-import RenderGroupBalances from "@components/GroupBalancesAndHistory/GroupBalances/RenderGroupBalances/RenderGroupBalances";
-import DefaultAndUserSettingsBar from "@components/DefaultAndUserSettingsBar/DefaultAndUserSettingsBar";
-import PwaCtaModal from "@components/PwaCtaModal/PwaCtaModal/PwaCtaModal";
-import ActiveGroupBar from "@components/ActiveGroupBar/ActiveGroupBar";
+import { useNavigate } from "react-router-dom";
 
 import styles from "./InstantSplitPage.module.css";
+import { useGroupContext } from "../../context/GroupContext";
+import deleteGroupCodeFromLocalStorage from "../../utils/localStorage/deleteGroupCodeFromLocalStorage.js";
+import deleteNestedPreviousRouteFromLocalStorage from "../../utils/localStorage/deleteNestedPreviousRouteFromLocalStorage.js";
+import deletePreviousRouteFromLocalStorage from "../../utils/localStorage/deletePreviousRouteFromLocalStorage.js";
+import getStoredViewFromLocalStorage from "../../utils/localStorage/getStoredViewFromLocalStorage.js";
+import setStoredViewInLocalStorage from "../../utils/localStorage/setStoredViewInLocalStorage.js";
+
+import VIEWS from "../../constants/viewConstants";
+import useValidateGroupExistence from "../../hooks/useValidateGroupCodeExistence";
+import useFetchGroupData from "../../hooks/useFetchGroupData";
+import useGetClientDeviceAndPwaInfo from "../../hooks/useGetClientDeviceAndPwaInfo";
+import { shouldShowPwaPrompt } from "../../utils/user";
+
+import NAV_LINKS from "../../constants/clientRouteLinks.js";
+import { devLog } from "../../utils/errorUtils";
+import HelmetMetaTagsNetlify from "../../components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify";
+import DefaultAndUserSettingsBar from "../../components/DefaultAndUserSettingsBar/DefaultAndUserSettingsBar";
+import SwitchViewButtonsBar from "../../components/GroupBalancesAndHistory/SwitchViewButtonsBar/SwitchViewButtonsBar";
+import RenderGroupHistory from "../../components/GroupBalancesAndHistory/GroupHistory/GroupHistory/GroupHistory";
+import RenderGroupBalances from "../../components/GroupBalancesAndHistory/GroupBalances/GroupBalances/GroupBalances.jsx";
+import ActiveGroupBar from "../../components/ActiveGroupBar/ActiveGroupBar";
+import PwaCtaModal from "../../components/PwaCtaModal/PwaCtaModal/PwaCtaModal";
+
+const { STATIC: TO } = NAV_LINKS;
+const { HOME } = TO;
 
 const InstantSplitPage = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const isPWAInstallPromptAvailable = usePWAInstall();
 
-  const groupCode = getActiveGroupCode();
+  const { activeGroupCode, refreshGroupMembers } = useGroupContext();
 
   const [view, setView] = useState(
-    () => getStoredView() || VIEW_TYPES.BALANCES,
+    () => getStoredViewFromLocalStorage() || VIEWS.BALANCES,
   );
   const [ctaToRender, setCtaToRender] = useState(null);
   const [showPwaCtaModal, setShowPwaCtaModal] = useState(null);
 
   const { isValidated, groupExists } = useValidateGroupExistence(
-    groupCode,
+    activeGroupCode,
     "continuous",
   );
-  const { groupData, isFetched } = useFetchGroupData(groupCode);
+  const { groupData, isFetched } = useFetchGroupData(activeGroupCode);
   const { isPwa, isMobile, isMobileSafari, isAndroid, isIOS, browserName } =
     useGetClientDeviceAndPwaInfo();
 
-  const canShowPwaPrompt = showPwaPrompt();
+  const canShowPwaPrompt = shouldShowPwaPrompt();
 
   const updateView = (newView) => {
-    if (setStoredView(newView)) {
+    if (setStoredViewInLocalStorage(newView)) {
       setView(newView);
     }
   };
 
   useEffect(() => {
-    deletePreviousRoute();
-    deleteNestedPreviousRoute();
+    deletePreviousRouteFromLocalStorage();
+    deleteNestedPreviousRouteFromLocalStorage();
   }, []);
 
+  // Shows the balances after an expense or payment was just saved.
   useEffect(() => {
-    if (!groupCode) {
-      navigate(ROUTES.HOME);
+    refreshGroupMembers();
+  }, [refreshGroupMembers]);
+
+  useEffect(() => {
+    if (!activeGroupCode) {
+      navigate(HOME);
     }
-  }, [groupCode, navigate]);
+  }, [activeGroupCode, navigate]);
 
   useEffect(() => {
     if (isValidated && !groupExists) {
-      deleteGroupCode(groupCode);
-      navigate(ROUTES.HOME);
+      deleteGroupCodeFromLocalStorage(activeGroupCode);
+      navigate(HOME);
     }
-  }, [navigate, groupCode, isValidated, groupExists]);
+  }, [navigate, activeGroupCode, isValidated, groupExists]);
 
   useEffect(() => {
     const lowercaseBrowserName = browserName?.toLowerCase() || "";
@@ -115,7 +119,7 @@ const InstantSplitPage = () => {
   ]);
 
   useEffect(() => {
-    setShowPwaCtaModal(!!(!isPwa && ctaToRender && canShowPwaPrompt));
+    setShowPwaCtaModal(Boolean(!isPwa && ctaToRender && canShowPwaPrompt));
   }, [isPwa, ctaToRender, canShowPwaPrompt]);
 
   return (
@@ -136,10 +140,10 @@ const InstantSplitPage = () => {
 
               <SwitchViewButtonsBar view={view} updateView={updateView} />
 
-              {view === VIEW_TYPES.HISTORY ||
-              view === LEGACY_VIEW_TYPES.VIEW_1 ? (
+              {view === VIEWS.HISTORY ? (
                 <RenderGroupHistory
-                  groupCode={groupCode}
+                  key={activeGroupCode}
+                  groupCode={activeGroupCode}
                   groupCurrency={groupData.group.currency}
                 />
               ) : (

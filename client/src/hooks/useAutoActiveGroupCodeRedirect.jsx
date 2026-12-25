@@ -1,31 +1,31 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useGroupContext } from "../context/GroupContext";
+import { getFirstGroupCodeFromLocalStorage } from "../utils/localStorage";
+import NAV_LINKS from "../constants/clientRouteLinks.js";
 
-import { ROUTES } from "@client-constants/routesConstants";
-import {
-  getActiveGroupCode,
-  getFirstGroupCode,
-  setActiveGroupCode,
-} from "@client-utils/localStorage";
+const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
 
 const useAutoActiveGroupCodeRedirect = () => {
   const navigate = useNavigate();
+  const { activeGroupCode, updateActiveGroup } = useGroupContext();
 
   useEffect(() => {
-    let groupCode = getActiveGroupCode();
+    let effectiveCode = activeGroupCode;
 
-    if (!groupCode) {
-      groupCode = getFirstGroupCode();
+    if (!effectiveCode) {
+      const persistedCode = getFirstGroupCodeFromLocalStorage();
 
-      if (groupCode) {
-        setActiveGroupCode(groupCode);
+      if (persistedCode) {
+        updateActiveGroup(persistedCode);
+        effectiveCode = persistedCode;
       }
     }
 
-    if (groupCode) {
-      navigate(ROUTES.INSTANT_SPLIT);
+    if (effectiveCode) {
+      navigate(INSTANT_SPLIT);
     }
-  }, [navigate]);
+  }, [activeGroupCode, updateActiveGroup, navigate]);
 };
 
 export default useAutoActiveGroupCodeRedirect;

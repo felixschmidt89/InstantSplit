@@ -1,81 +1,66 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import axios from "axios";
-import { Button } from "@mui/material";
-import { IoArrowDownOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
-
-import { devLog, handleApiErrors } from "@client-utils/errorUtils";
-import emojiConstants from "@client-constants/emojiConstants";
-import { buttonStyles } from "@client-constants/stylesConstants";
-import {
-  changeFixedDebitorCreditorOrderSetting,
-  deleteAllSettlementsForGroup,
-} from "@client-utils/settlementUtils";
-import { ROUTES } from "@client-constants/routesConstants";
-
-import useErrorModalVisibility from "@hooks/useErrorModalVisibility";
-
-import PaymentAmountInput from "@components/Payments/PaymentAmountInput/PaymentAmountInput";
-import PaymentMakerSelect from "@components/Payments/PaymentMakerSelect/PaymentMakerSelect";
-import PaymentRecipientSelect from "@components/Payments/PaymentRecipientSelect/PaymentRecipientSelect";
-import ErrorModal from "@components/ErrorModal/ErrorModal";
-import Emoji from "@components/Emoji/Emoji";
-import RenderReactIcon from "@components/RenderReactIcon/RenderReactIcon";
+import { IoArrowDownOutline } from "react-icons/io5";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@mui/material";
 
 import styles from "./CreatePayment.module.css";
+import { useGroupContext } from "../../../context/GroupContext";
+import { useGlobalError } from "../../../context/ErrorContext.jsx";
+import NAV_LINKS from "../../../constants/clientRouteLinks";
+import STYLES from "../../../constants/stylesConstants";
+import emojiConstants from "../../../constants/emojiConstants";
 
-import { API_URL } from "@client-constants/apiConstants";
+import useApi from "../../../hooks/api/useApi";
+import createPayment from "../../../api/payments/createPayment";
 
-const CreatePayment = ({ groupMembers, groupCode }) => {
+import PaymentAmountInput from "../PaymentAmountInput/PaymentAmountInput";
+import PaymentMakerSelect from "../PaymentMakerSelect/PaymentMakerSelect";
+import PaymentRecipientSelect from "../PaymentRecipientSelect/PaymentRecipientSelect";
+import RenderReactIcon from "../../RenderReactIcon/RenderReactIcon";
+import Emoji from "../../Emoji/Emoji.jsx";
+
+const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
+
+const CreatePayment = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { isErrorModalVisible, displayErrorModal, handleCloseErrorModal } =
-    useErrorModalVisibility();
+  const { showError } = useGlobalError();
+  const { activeGroupCode, groupMembers } = useGroupContext();
 
-  const [paymentAmount, setPaymentAmount] = useState("");
-  const [paymentMakerName, setPaymentMakerName] = useState("");
-  const [paymentRecipientName, setPaymentRecipientName] = useState("");
-  const [error, setError] = useState(null);
+  const [amount, setAmount] = useState("");
+  const [maker, setMaker] = useState("");
+  const [recipient, setRecipient] = useState("");
 
-  const handleFormSubmit = async (e) => {
+  const { execute, isLoading } = useApi(createPayment);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setError(null);
+
+    const payload = {
+      groupCode: activeGroupCode,
+      maker,
+      recipient,
+      amount,
+    };
 
     try {
-      const response = await axios.post(`${API_URL}/payments`, {
-        paymentMakerName,
-        groupCode,
-        paymentAmount,
-        paymentRecipientName,
-      });
-
-      devLog("Payment created:", response);
-      changeFixedDebitorCreditorOrderSetting(groupCode, false);
-      deleteAllSettlementsForGroup(groupCode);
-
-      navigate(ROUTES.INSTANT_SPLIT);
-    } catch (error) {
-      if (error?.response) {
-        handleApiErrors(error, setError, "payments", displayErrorModal, t);
-      } else {
-        setError(t("generic-error-message"));
-        devLog("Error creating payment:", error);
-        displayErrorModal();
-      }
+      await execute(payload);
+      navigate(INSTANT_SPLIT);
+    } catch (apiError) {
+      showError(apiError);
     }
   };
 
+  const isFormValid = amount && maker && recipient;
+
   return (
-    <form onSubmit={handleFormSubmit} className={styles.container}>
-      <PaymentAmountInput
-        paymentAmount={paymentAmount}
-        onAmountChange={setPaymentAmount}
-      />
+    <form onSubmit={handleSubmit} className={styles.container}>
+      <PaymentAmountInput paymentAmount={amount} onAmountChange={setAmount} />
 
       <PaymentMakerSelect
-        paymentMakerName={paymentMakerName}
-        onPaymentMakerChange={setPaymentMakerName}
+        paymentMakerName={maker}
+        onPaymentMakerChange={setMaker}
         groupMembers={groupMembers}
       />
 
@@ -91,22 +76,20 @@ const CreatePayment = ({ groupMembers, groupCode }) => {
       </div>
 
       <PaymentRecipientSelect
-        paymentRecipientName={paymentRecipientName}
-        onRecipientChange={setPaymentRecipientName}
+        paymentRecipientName={recipient}
+        onRecipientChange={setRecipient}
         groupMembers={groupMembers}
       />
 
-      <div>
-        <Button style={buttonStyles} variant='contained' type='submit'>
-          {t("create-payment-button-text")}
+      <div className={styles.buttonContainer}>
+        <Button
+          style={STYLES}
+          variant='contained'
+          type='submit'
+          disabled={isLoading || !isFormValid}>
+          {isLoading ? t("common-loading") : t("create-payment-button-text")}
         </Button>
       </div>
-
-      <ErrorModal
-        error={error}
-        onClose={handleCloseErrorModal}
-        isVisible={isErrorModalVisible}
-      />
     </form>
   );
 };

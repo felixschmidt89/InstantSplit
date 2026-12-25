@@ -1,78 +1,106 @@
-// React and Third-Party Libraries
-import React from "react";
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-// Constants and Utils
-import { BALANCE_THRESHOLD } from "../../constants/dataConstants";
 import emojiConstants from "../../constants/emojiConstants";
+import NAV_LINKS from "../../constants/clientRouteLinks.js";
+import COMMON_CONSTANTS from "../../../../shared/constants/models/commonConstants.js";
+import SYSTEM from "../../../../shared/constants/system/systemConstants.js";
 
-// Hooks
 import useFetchGroupMemberData from "../../hooks/useFetchGroupMemberData";
-import useFetchGroupCurrency from "../../hooks/useFetchGroupCurrency";
+import useApi from "../../hooks/api/useApi.jsx";
+import { useGroupContext } from "../../context/GroupContext.jsx";
+import { useGlobalError } from "../../context/ErrorContext.jsx";
 
-// Components
+import fetchGroupCurrency from "../../api/groups/fetchGroupCurrency.js";
+
 import HelmetMetaTagsNetlify from "../../components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify";
 import Spinner from "../../components/Spinner/Spinner";
 import RouteButton from "../../components/InAppNavigation/RouteButton/RouteButton";
 import DeleteResource from "../../components/DeleteResource/DeleteResource";
 import InAppNavigationBar from "../../components/InAppNavigation/InAppNavigationBar/InAppNavigationBar";
-import Emoji from "../../components/Emoji/Emoji";
+import Emoji from "../../components/Emoji/Emoji.jsx";
 import GroupMemberTotals from "../../components/GroupMemberDetails/GroupMemberTotals/UserTotals/GroupMemberTotals";
-
-// Styles
-import styles from "./GroupMemberDetailsPage.module.css";
 import GroupMemberName from "../../components/GroupMemberDetails/GroupMemberName/GroupMemberName";
+
+import styles from "./GroupMemberDetailsPage.module.css";
+
+const { COMMON_FIELDS } = COMMON_CONSTANTS;
 
 const GroupMemberDetailsPage = () => {
   const { t } = useTranslation();
-  const { groupCode, userId } = useParams();
-  const { groupMemberData, isFetched: groupMemberDataIsFetched } =
-    useFetchGroupMemberData(userId);
-  const { groupCurrency, isFetched: currencyInfoIsFetched } =
-    useFetchGroupCurrency(groupCode);
+  const { showError } = useGlobalError();
+  const { memberId } = useParams();
+  const { activeGroupCode: groupCode } = useGroupContext();
 
-  // Set userBalance to 0 if it's less than or equal to BALANCE_THRESHOLD so balance is considered settled
+  const { groupMemberData, isFetched: groupMemberDataIsFetched } =
+    useFetchGroupMemberData(memberId);
+
+  const {
+    data: currencyData,
+    isFetched: currencyInfoIsFetched,
+    execute: executeFetchCurrency,
+  } = useApi(fetchGroupCurrency);
+
+  const groupCurrency = currencyData?.currency || null;
+
+  useEffect(() => {
+    if (groupCode && !currencyInfoIsFetched) {
+      executeFetchCurrency({ [COMMON_FIELDS.GROUP_CODE]: groupCode }).catch(
+        showError,
+      );
+    }
+  }, [groupCode, currencyInfoIsFetched, executeFetchCurrency, showError]);
+
+  // Set balance to 0 if it's less than or equal to BALANCE_THRESHOLD so balance is considered settled
   if (
     groupMemberData &&
-    Math.abs(groupMemberData.userBalance) <= BALANCE_THRESHOLD
+    Math.abs(groupMemberData.balance) <= SYSTEM.BALANCE_THRESHOLD
   ) {
-    groupMemberData.userBalance = 0;
+    groupMemberData.balance = 0;
   }
 
   const balanceClass =
-    groupMemberData && groupMemberData.userBalance >= 0
+    groupMemberData && groupMemberData.balance >= 0
       ? styles.positiveBalance
       : styles.negativeBalance;
+
+  const isPageReady =
+    groupMemberDataIsFetched && currencyInfoIsFetched && groupMemberData;
 
   return (
     <main>
       <HelmetMetaTagsNetlify title={t("groupmember-details-page-title")} />
       <InAppNavigationBar back={true} />
-      {groupMemberDataIsFetched && currencyInfoIsFetched ? (
+
+      {!isPageReady ? (
+        <Spinner />
+      ) : (
         <div className={styles.container}>
           <span className={styles.emoji}>
-            <Emoji
-              label={"group member emoji"}
-              emoji={emojiConstants.member}></Emoji>
+            <Emoji label='group member emoji' emoji={emojiConstants.member} />
           </span>
-          <GroupMemberName userId={userId} groupCode={groupCode} />
+
+          <GroupMemberName memberId={memberId} />
+
           <h2>
             {t("groupmember-details-page-balance-header")}{" "}
             <span className={balanceClass}>
-              {groupMemberData.userBalance.toFixed(2)}
+              {groupMemberData.balance.toFixed(2)}
               {groupCurrency}
             </span>
           </h2>
+
           <div className={styles.userBalances}>
             <GroupMemberTotals
               groupMemberData={groupMemberData}
               groupCurrency={groupCurrency}
             />
           </div>
+
           <div className={styles.transactionHistoryButton}>
             <RouteButton
-              route={`groupmember-transaction-history/${groupCode}/${userId}`}
+              route={NAV_LINKS.MEMBERS.TRANSACTION_HISTORY(memberId)}
               buttonText={t(
                 "groupmember-details-page-transactions-history-button-text",
               )}
@@ -81,14 +109,14 @@ const GroupMemberDetailsPage = () => {
               endIcon={"history"}
             />
           </div>
+
           <div className={styles.deleteGroupMemberButton}>
-            <DeleteResource resourceId={userId} resourceType='users' />
+            <DeleteResource resourceId={memberId} resourceType='members' />
           </div>
         </div>
-      ) : (
-        <Spinner />
       )}
     </main>
   );
 };
+
 export default GroupMemberDetailsPage;

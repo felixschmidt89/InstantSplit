@@ -1,31 +1,30 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { LANGUAGES } from "@shared-constants/languageConstants";
+import LANGUAGE from "../../../../shared/constants/system/languageConstants.js";
+import setLanguageInLocalStorage from "../../utils/localStorage/setLanguageInLocalStorage.js";
 
-import deFlag from "@assets/flags/de.svg";
-import enFlag from "@assets/flags/gb.svg";
-
+import deFlag from "../../assets/flags/de.svg";
+import gbFlag from "../../assets/flags/gb.svg";
 import styles from "./LanguageToggle.module.css";
-import { setLanguage } from "@/utils/localStorage/index.js";
 
-// TODO: do not use hardcoded alt texts
+const { LANGUAGES } = LANGUAGE;
 
 const LanguageToggle = () => {
   const { i18n } = useTranslation();
 
-  const [currentLanguage, setCurrentLanguage] = useState(i18n.language);
+  const isGerman = i18n.language === LANGUAGES.GERMAN;
 
-  const isGerman = currentLanguage === LANGUAGES.GERMAN;
   const nextLanguage = isGerman ? LANGUAGES.ENGLISH : LANGUAGES.GERMAN;
+  const targetFlag = isGerman ? gbFlag : deFlag;
 
-  const flag = isGerman ? enFlag : deFlag;
-  const altText = isGerman ? "Switch to English" : "Auf Deutsch umstellen";
+  // TODO: add translations keys
+  const targetAltText = isGerman
+    ? "Switch to English"
+    : "Auf Deutsch umstellen";
 
-  const handleToggle = () => {
-    setCurrentLanguage(nextLanguage);
+  const handleLanguageToggle = () => {
     i18n.changeLanguage(nextLanguage);
-    setLanguage(nextLanguage);
+    setLanguageInLocalStorage(nextLanguage);
   };
 
   return (
@@ -33,9 +32,9 @@ const LanguageToggle = () => {
       <button
         type='button'
         className={styles["language-flag"]}
-        onClick={handleToggle}
-        aria-label={altText}>
-        <img src={flag} alt='' aria-hidden='true' />
+        onClick={handleLanguageToggle}
+        aria-label={targetAltText}>
+        <img src={targetFlag} alt='' aria-hidden='true' />
       </button>
     </div>
   );

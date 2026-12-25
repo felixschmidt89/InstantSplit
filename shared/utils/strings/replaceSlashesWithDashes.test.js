@@ -1,5 +1,7 @@
-import { replaceSlashesWithDashes } from "./replaceSlashesWithDashes";
-import { MOCK_DATA, MOCK_STRINGS } from "@client-constants/mockDataConstants";
+import TEST_CONSTANTS from "../../constants/test/testConstants.js";
+import replaceSlashesWithDashes from "./replaceSlashesWithDashes.js";
+
+const { MOCK_DATA, MOCK_STRINGS } = TEST_CONSTANTS;
 
 describe("replaceSlashesWithDashes", () => {
   it("should transform strings with slashes into dashes", () => {

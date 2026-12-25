@@ -1,7 +1,12 @@
 import { useState, useEffect } from "react";
 import FontFaceObserver from "fontfaceobserver";
-import { devLog } from "../utils/errorUtils";
-import { FONTS, FONT_STATE } from "@/constants/fontConstants";
+
+import debugLog from "../../../shared/utils/debug/debugLog.js";
+import LOG_LEVELS from "../../../shared/constants/system/loggerConstants.js";
+import FONT_CONFIG from "../constants/fontConstants.js";
+
+const { INFO, LOG_ERROR } = LOG_LEVELS;
+const { FONTS, STATE } = FONT_CONFIG;
 
 const useIsNotoEmojiFontLoaded = () => {
   const [isLoaded, setIsLoaded] = useState(false);
@@ -15,18 +20,19 @@ const useIsNotoEmojiFontLoaded = () => {
       .load(null, 2000)
       .then(() => {
         if (isMounted) {
-          setFontState(FONT_STATE.LOADED);
+          setFontState(STATE.LOADED);
           setIsLoaded(true);
-          devLog(`${FONTS.NOTO_EMOJI} loaded successfully.`);
+          debugLog(`${FONTS.NOTO_EMOJI} loaded successfully.`, {}, INFO);
         }
       })
       .catch((error) => {
         if (isMounted) {
-          setFontState(FONT_STATE.FALLBACK);
+          setFontState(STATE.FALLBACK);
           setIsLoaded(true);
-          devLog(
+          debugLog(
             `${FONTS.NOTO_EMOJI} failed or timed out. Using fallback.`,
-            error,
+            { error: error.message },
+            LOG_ERROR,
           );
         }
       });

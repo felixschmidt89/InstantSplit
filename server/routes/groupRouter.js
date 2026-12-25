@@ -1,82 +1,72 @@
 import express from 'express';
-import {
-  createGroup,
-  changeGroupName,
-  listAllGroups,
-  deleteAllGroups,
-  listGroupNamesByStoredGroupCodes,
-  listExpensesAndPaymentsByGroup,
-  getGroupInfo,
-  validateGroupExistence,
-  getGroupCurrency,
-  changeGroupCurrency,
-  changeGroupDataPurgeSetting,
-  changeFixedDebitorCreditorOrderSetting,
-  groupHasPersistedDebitorCreditorOrder,
-} from '../controllers/groupController.js';
-
-import developmentOnlyMiddleware from '../middleware/developmentOnlyMiddleware.js';
-import {
-  strictLimiter,
-  strictlyLimitRequestsPerIpMiddleware,
-} from '../middleware/strictlyLimitRequestsPerIpMiddleware.js';
+import createGroupController from '../controllers/group/createGroupController.js';
+import getGroupTransactionsController from '../controllers/group/getGroupTransactionsController.js';
+import getGroupCurrencyController from '../controllers/group/getGroupCurrencyController.js';
+import changeGroupNameController from '../controllers/group/changeGroupNameController.js';
+import getGroupInfoController from '../controllers/group/getGroupInfoController.js';
+import changeGroupCurrencyController from '../controllers/group/changeGroupCurrencyController.js';
+import changeDataPurgeSettingController from '../controllers/group/changeDataPurgeSettingController.js';
+import changeSettlementsCalculatedController from '../controllers/group/changeSettlementsCalculatedController.js';
+import getSettlementsCalculatedController from '../controllers/group/getSettlementsCalculatedController.js';
+import checkGroupCodeController from '../controllers/group/checkGroupCodeController.js';
+import getStoredGroupsNamesController from '../controllers/group/getStoredGroupsNamesController.js';
+import extractGroupCodeMiddleware from '../middleware/context/extractGroupCodeMiddleware.js';
+import validateGroupCodeMiddleware from '../middleware/validation/validateGroupCodeMiddleware.js';
+import touchGroupLastActiveMiddleware from '../middleware/group/touchGroupLastActiveMiddleware.js';
 import {
   laxLimitRequestsPerIpMiddleware,
   laxLimiter,
-} from '../middleware/laxLimitRequestsPerIpMiddleware.js';
-import { API_ROUTES } from '../../shared/constants/apiRoutesConstants.js';
+} from '../middleware/rateLimit/laxLimitRequestsPerIpMiddleware.js';
+import API_ROUTES from '../../shared/constants/api/apiRouteConstants.js';
+import CONFIG from '../config/server/serverConfig.js';
+import debugLogRequestMiddleware from '../middleware/debug/debugLogRequestMiddleware.js';
 
-const router = express.Router();
-const { GROUPS, URL_PARAMS } = API_ROUTES;
+const { GROUPS } = API_ROUTES;
 
-router.post('/', createGroup);
+const groupRouter = express.Router({ mergeParams: true });
 
-router.patch(`/${URL_PARAMS.GROUP_ID}`, changeGroupName);
+if (CONFIG.LOG_API_REQUESTS) {
+  groupRouter.use(debugLogRequestMiddleware);
+}
 
-router.get(`/${GROUPS.STORED_GROUP_NAMES}`, listGroupNamesByStoredGroupCodes);
+groupRouter.post('/', createGroupController);
 
-router.get(`/${URL_PARAMS.GROUP_CODE}`, getGroupInfo);
-
-router.get(`/currency/${URL_PARAMS.GROUP_CODE}`, getGroupCurrency);
-
-router.patch(`/currency/${URL_PARAMS.GROUP_CODE}`, changeGroupCurrency);
-
-router.patch(
-  `/data-purge/${URL_PARAMS.GROUP_CODE}`,
-  changeGroupDataPurgeSetting,
+groupRouter.get(
+  `/${GROUPS.STORED_GROUP_NAMES}`,
+  getStoredGroupsNamesController,
 );
 
-router.patch(
-  `/fixed-order-settings/${URL_PARAMS.GROUP_CODE}`,
-  changeFixedDebitorCreditorOrderSetting,
+groupRouter.use(extractGroupCodeMiddleware);
+groupRouter.use(validateGroupCodeMiddleware);
+groupRouter.use(touchGroupLastActiveMiddleware);
+
+groupRouter.get('/', getGroupInfoController);
+
+groupRouter.patch('/', changeGroupNameController);
+
+groupRouter.get(`/${GROUPS.CURRENCY}`, getGroupCurrencyController);
+
+groupRouter.get(`/${GROUPS.TRANSACTIONS}`, getGroupTransactionsController);
+
+groupRouter.patch(`/${GROUPS.CURRENCY}`, changeGroupCurrencyController);
+
+groupRouter.patch(`/${GROUPS.DATA_PURGE}`, changeDataPurgeSettingController);
+
+groupRouter.get(
+  `/${GROUPS.SETTLEMENTS_CALCULATED}`,
+  getSettlementsCalculatedController,
 );
 
-router.get(
-  `/has-persisted-order/${URL_PARAMS.GROUP_CODE}`,
-  groupHasPersistedDebitorCreditorOrder,
+groupRouter.patch(
+  `/${GROUPS.SETTLEMENTS_CALCULATED}`,
+  changeSettlementsCalculatedController,
 );
 
-router.get(
-  `/${URL_PARAMS.GROUP_CODE}/${GROUPS.VALIDATE_GROUP_EXISTENCE_CONTINUOUS}`,
+groupRouter.get(
+  `/${GROUPS.CHECK_GROUP_CODE}`,
   laxLimiter,
   laxLimitRequestsPerIpMiddleware,
-  validateGroupExistence,
+  checkGroupCodeController,
 );
 
-router.get(
-  `/${URL_PARAMS.GROUP_CODE}/${GROUPS.VALIDATE_GROUP_EXISTENCE_LIMITED}`,
-  strictLimiter,
-  strictlyLimitRequestsPerIpMiddleware,
-  validateGroupExistence,
-);
-
-router.get(
-  `/${URL_PARAMS.GROUP_CODE}/expenses-and-payments`,
-  listExpensesAndPaymentsByGroup,
-);
-
-// ROUTES FOR DEVELOPMENT/DEBUGGING PURPOSES ONLY
-router.get('/debug/all', developmentOnlyMiddleware, listAllGroups);
-router.delete('/debug/all', developmentOnlyMiddleware, deleteAllGroups);
-
-export default router;
+export default groupRouter;

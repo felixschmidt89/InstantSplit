@@ -2,30 +2,26 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 
-import {
-  setPreviousRoute,
-  getActiveGroupCode,
-} from "@client-utils/localStorage";
-
-import HelmetMetaTagsNetlify from "@components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify";
-import CreateGroupForm from "@components/ManageGroups/CreateGroupForm/CreateGroupForm";
-import SwitchGroups from "@components/ManageGroups/SwitchGroups/SwitchGroups/SwitchGroups";
-import ValidateGroupCode from "@components/ManageGroups/ValidateGroupCode/ValidateGroupCode";
-import InAppNavigationBar from "@components/InAppNavigation/InAppNavigationBar/InAppNavigationBar";
-
 import styles from "./ManageGroupsPage.module.css";
-import useSyncStoredGroupCodes from "@/hooks/useSyncStoredGroupCodes";
+// Fixed: Using the specific LocalStorage helper name
+import setPreviousRouteInLocalStorage from "../../utils/localStorage/setPreviousRouteInLocalStorage.js";
+import useSyncStoredGroupCodes from "../../hooks/useSyncStoredGroupCodes";
+import HelmetMetaTagsNetlify from "../../components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify";
+import InAppNavigationBar from "../../components/InAppNavigation/InAppNavigationBar/InAppNavigationBar";
+import SwitchGroups from "../../components/ManageGroups/SwitchGroups/SwitchGroups/SwitchGroups";
+import CreateGroupForm from "../../components/ManageGroups/CreateGroupForm/CreateGroupForm";
+import { useGroupContext } from "../../context/GroupContext.jsx";
 
 const ManageGroupsPage = () => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
 
-  const groupCode = getActiveGroupCode();
+  const { activeGroupCode } = useGroupContext();
 
   useSyncStoredGroupCodes();
 
   useEffect(() => {
-    setPreviousRoute(pathname);
+    setPreviousRouteInLocalStorage(pathname);
   }, [pathname]);
 
   return (
@@ -36,11 +32,9 @@ const ManageGroupsPage = () => {
       <div className={styles.container}>
         <h1>{t("manage-groups-page-header")}</h1>
 
-        <SwitchGroups groupCode={groupCode} />
+        <SwitchGroups groupCode={activeGroupCode} />
 
         <CreateGroupForm isExistingUser={true} />
-
-        <ValidateGroupCode isExistingUser={true} />
       </div>
     </main>
   );

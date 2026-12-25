@@ -1,21 +1,19 @@
 import { useTranslation } from "react-i18next";
 
-import { getPreviousRoute } from "@/utils/localStorage/index.js";
-
-import HelmetMetaTagsNetlify from "@components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify";
-import InAppNavigationBar from "@components/InAppNavigation/InAppNavigationBar/InAppNavigationBar";
-import LegalNoticeAuthor from "@components/LegalNotice/LegalNoticeAuthor/LegalNoticeAuthor";
-import LegalNoticeSections from "@components/LegalNotice/LegalNoticeSections/LegalNoticeSections";
-
 import styles from "./LegalNoticePage.module.css";
-import { authorInfo, legalNoticeSections } from "@/contents/legalNoticeContent";
+import useUserOrigin from "../../hooks/useUserOrigin.jsx";
+import HelmetMetaTagsNetlify from "../../components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify.jsx";
+import InAppNavigationBar from "../../components/InAppNavigation/InAppNavigationBar/InAppNavigationBar.jsx";
+import LegalNoticeAuthor from "../../components/LegalNotice/LegalNoticeAuthor/LegalNoticeAuthor.jsx";
+import LegalNoticeSections from "../../components/LegalNotice/LegalNoticeSections/LegalNoticeSections.jsx";
 
 const LegalNoticePage = () => {
   const { t } = useTranslation();
 
-  const previousRoute = getPreviousRoute();
+  const { isFromInvitation } = useUserOrigin();
 
-  const isInvitedUser = previousRoute?.includes("join-instantsplit-group/");
+  const shouldShowPreviousRoute = isFromInvitation;
+  const shouldShowBackButton = !isFromInvitation;
 
   return (
     <main>
@@ -24,13 +22,17 @@ const LegalNoticePage = () => {
         description={t("legal-notice-page-description")}
       />
 
-      <InAppNavigationBar previousRoute={isInvitedUser} back={!isInvitedUser} />
+      <InAppNavigationBar
+        previousRoute={shouldShowPreviousRoute}
+        back={shouldShowBackButton}
+      />
 
       <div className={styles.container}>
         <h1>{t("legal-notice-page-header")}</h1>
-        <p className={styles.note}>{t("legal-notice-page-explanation")} </p>
-        <LegalNoticeAuthor authorInfo={authorInfo} />
-        <LegalNoticeSections legalNoticeSections={legalNoticeSections} />
+        <p className={styles.note}>{t("legal-notice-page-explanation")}</p>
+
+        <LegalNoticeAuthor />
+        <LegalNoticeSections />
       </div>
     </main>
   );

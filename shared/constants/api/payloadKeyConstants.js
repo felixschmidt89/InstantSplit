@@ -1,0 +1,52 @@
+import COMMON_CONSTANTS from "../models/commonConstants.js";
+import GROUP_CONSTANTS from "../models/groupConstants.js";
+import MEMBER_CONSTANTS from "../models/memberConstants.js";
+import EXPENSE_CONSTANTS from "../models/expenseConstants.js";
+import SETTLEMENT_CONSTANTS from "../models/settlementConstants.js";
+
+const { COMMON_FIELDS } = COMMON_CONSTANTS;
+const { GROUP_FIELDS } = GROUP_CONSTANTS;
+const { MEMBER_FIELDS } = MEMBER_CONSTANTS;
+const { EXPENSE_FIELDS } = EXPENSE_CONSTANTS;
+const { SETTLEMENT_FIELDS } = SETTLEMENT_CONSTANTS;
+
+// TODO: Use Model consts where applicable
+// Check again and delete unused keys
+
+const STORED_GROUP_CODES = "storedGroupCodes";
+
+const MEMBER_KEYS = {
+  MEMBER_NAME: MEMBER_FIELDS.NAME,
+  GROUP_CODE: COMMON_FIELDS.GROUP_CODE,
+  NEW_NAME: "newName",
+};
+
+const EXPENSE_KEYS = {
+  DESCRIPTION: EXPENSE_FIELDS.DESCRIPTION,
+  AMOUNT: EXPENSE_FIELDS.AMOUNT,
+  DATE: "expenseDate",
+  PAYER: EXPENSE_FIELDS.PAYER,
+  BENEFICIARIES: EXPENSE_FIELDS.BENEFICIARIES,
+};
+
+const GROUP_KEYS = {
+  NAME: GROUP_FIELDS.NAME,
+  CURRENCY: GROUP_FIELDS.CURRENCY,
+};
+
+const SETTLEMENT_KEYS = {
+  SETTLEMENTS: "settlements",
+  DEBTOR: SETTLEMENT_FIELDS.DEBTOR,
+  CREDITOR: SETTLEMENT_FIELDS.CREDITOR,
+  AMOUNT: SETTLEMENT_FIELDS.AMOUNT,
+};
+
+const PAYLOAD_KEYS = {
+  STORED_GROUP_CODES,
+  MEMBER_KEYS,
+  EXPENSE_KEYS,
+  GROUP_KEYS,
+  SETTLEMENT_KEYS,
+};
+
+export default PAYLOAD_KEYS;

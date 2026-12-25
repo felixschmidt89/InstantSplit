@@ -1,28 +1,25 @@
 import { useTranslation } from "react-i18next";
 
-import { getActiveGroupCode } from "@/utils/localStorage/index.js";
-
-import useFetchGroupData from "@hooks/useFetchGroupData";
-import useSettingsEmoji from "@hooks/useSettingsEmoji";
-
-import HelmetMetaTagsNetlify from "@components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify";
-import Emoji from "@components/Emoji/Emoji";
-import InAppNavigationBar from "@components/InAppNavigation/InAppNavigationBar/InAppNavigationBar";
-import Spinner from "@components/Spinner/Spinner";
-import ChangeGroupCurrency from "@components/GroupSettings/ChangeGroupCurrency/ChangeGroupCurrency";
-import ChangeDataPurgeSetting from "@components/GroupSettings/ChangeDataPurgeSetting/ChangeDataPurgeSetting";
-import GroupCodeSecurity from "@components/GroupSettings/GroupCodeSecurity/GroupCodeSecurity";
-import ChangeGroupName from "@components/GroupSettings/ChangeGroupName/ChangeGroupName";
-
 import styles from "./GroupSettingsPage.module.css";
+import useSettingsEmoji from "../../hooks/useSettingsEmoji";
+import useFetchGroupData from "../../hooks/useFetchGroupData";
+import HelmetMetaTagsNetlify from "../../components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify";
+import InAppNavigationBar from "../../components/InAppNavigation/InAppNavigationBar/InAppNavigationBar";
+import Emoji from "../../components/Emoji/Emoji.jsx";
+import Spinner from "../../components/Spinner/Spinner";
+import ChangeGroupName from "../../components/GroupSettings/ChangeGroupName/ChangeGroupName";
+import ChangeGroupCurrency from "../../components/GroupSettings/ChangeGroupCurrency/ChangeGroupCurrency";
+import ChangeDataPurgeSetting from "../../components/GroupSettings/ChangeDataPurgeSetting/ChangeDataPurgeSetting";
+import GroupCodeSecurity from "../../components/GroupSettings/GroupCodeSecurity/GroupCodeSecurity";
+import { useGroupContext } from "../../context/GroupContext.jsx";
 
 const GroupSettingsPage = () => {
   const { t } = useTranslation();
   const settingsEmoji = useSettingsEmoji();
 
-  const groupCode = getActiveGroupCode();
+  const { activeGroupCode } = useGroupContext();
 
-  const { groupData, isFetched } = useFetchGroupData(groupCode);
+  const { groupData, isFetched } = useFetchGroupData(activeGroupCode);
 
   return (
     <main>
@@ -43,19 +40,22 @@ const GroupSettingsPage = () => {
 
         {isFetched && groupData && (
           <div className={styles.settingsContainer}>
-            <ChangeGroupName groupData={groupData} groupCode={groupCode} />
+            <ChangeGroupName
+              groupData={groupData}
+              groupCode={activeGroupCode}
+            />
 
             <ChangeGroupCurrency
-              groupCode={groupCode}
+              groupCode={activeGroupCode}
               groupCurrency={groupData.group.currency}
             />
 
             <ChangeDataPurgeSetting
-              groupCode={groupCode}
+              groupCode={activeGroupCode}
               inactiveDataPurge={groupData.group.inactiveDataPurge}
             />
 
-            <GroupCodeSecurity groupCode={groupCode} />
+            <GroupCodeSecurity groupCode={activeGroupCode} />
           </div>
         )}
       </div>

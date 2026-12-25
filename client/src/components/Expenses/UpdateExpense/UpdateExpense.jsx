@@ -1,86 +1,112 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import axios from "axios";
-import { Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import { Button } from "@mui/material";
+import { useNavigate } from "react-router-dom";
 
-import { devLog, handleApiErrors } from "@client-utils/errorUtils";
-import { buttonStyles } from "@client-constants/stylesConstants";
-import { changeFixedDebitorCreditorOrderSetting } from "@client-utils/settlementUtils";
-import { ROUTES } from "@client-constants/routesConstants";
+import { useGroupContext } from "../../../context/GroupContext";
+import { useGlobalError } from "../../../context/ErrorContext.jsx";
+import updateExpense from "../../../api/expenses/updateExpense";
+import { handleApiErrors } from "../../../utils/errorUtils";
+import STYLES from "../../../constants/stylesConstants";
+import COMMON_CONSTANTS from "../../../../../shared/constants/models/commonConstants.js";
+import EXPENSE_CONSTANTS from "../../../../../shared/constants/models/expenseConstants.js";
+import NAV_LINKS from "../../../constants/clientRouteLinks.js";
 
-import useErrorModalVisibility from "@hooks/useErrorModalVisibility";
-
-import ExpenseDescriptionInput from "@components/Expenses/ExpenseDescriptionInput/ExpenseDescriptionInput";
-import ExpenseAmountInput from "@components/Expenses/ExpenseAmountInput/ExpenseAmountInput";
-import ExpensePayerSelect from "@components/Expenses/ExpensePayerSelect/ExpensePayerSelect";
-import ExpenseBeneficiariesInput from "@components/Expenses/ExpenseBeneficiariesInput/ExpenseBeneficiariesInput";
-import ErrorModal from "@components/ErrorModal/ErrorModal";
+import ExpenseDescriptionInput from "../ExpenseDescriptionInput/ExpenseDescriptionInput";
+import ExpenseAmountInput from "../ExpenseAmountInput/ExpenseAmountInput";
+import ExpensePayerSelect from "../ExpensePayerSelect/ExpensePayerSelect";
+import ExpenseBeneficiariesInput from "../ExpenseBeneficiariesInput/ExpenseBeneficiariesInput";
 
 import styles from "./UpdateExpense.module.css";
+import debugLog from "../../../../../shared/utils/debug/debugLog.js";
 
-import { API_URL } from "@client-constants/apiConstants";
+const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
+const { COMMON_FIELDS } = COMMON_CONSTANTS;
+const { EXPENSE_FIELDS } = EXPENSE_CONSTANTS;
+const buttonStyles = STYLES;
 
 const UpdateExpense = ({
   expenseInfo,
   groupCode,
-  groupMembers,
   expenseId,
-  route = ROUTES.INSTANT_SPLIT,
+  navigateTo = INSTANT_SPLIT,
 }) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { isErrorModalVisible, displayErrorModal, handleCloseErrorModal } =
-    useErrorModalVisibility();
+  const { showError } = useGlobalError();
 
-  const storedExpenseDescription = expenseInfo?.expenseDescription;
-  const storedExpenseAmount = expenseInfo?.expenseAmount;
-  const storedExpensePayerName = expenseInfo?.expensePayer?.userName;
-  const storedBeneficiariesNames = expenseInfo?.expenseBeneficiaries?.map(
-    (beneficiary) => beneficiary.userName,
-  );
+  const { groupMembers } = useGroupContext();
+
+  const storedExpenseDescription = expenseInfo?.description;
+  const storedExpenseAmount = expenseInfo?.amount;
+  const storedExpensePayer = expenseInfo?.payer;
+  const storedBeneficiaries = expenseInfo?.beneficiaries;
 
   const [expenseDescription, setExpenseDescription] = useState(
     storedExpenseDescription,
   );
   const [expenseAmount, setExpenseAmount] = useState(storedExpenseAmount);
-  const [expensePayerName, setExpensePayerName] = useState(
-    storedExpensePayerName,
-  );
+  const [expensePayer, setExpensePayer] = useState(storedExpensePayer);
   const [selectedBeneficiaries, setSelectedBeneficiaries] = useState(
-    storedBeneficiariesNames,
+    storedBeneficiaries || [],
   );
-  const [formChanged, setFormChanged] = useState(false);
+
+  const [hasFormChanged, setHasFormChanged] = useState(false);
   const [error, setError] = useState(null);
 
-  const handleFormSubmit = async (e) => {
-    e.preventDefault();
+  const handleFormSubmit = async (event) => {
+    event.preventDefault();
     setError(null);
 
-    try {
-      const response = await axios.put(`${API_URL}/expenses/${expenseId}`, {
-        expenseDescription,
-        expenseAmount,
-        groupCode,
-        expensePayerName,
-        expenseBeneficiariesNames: selectedBeneficiaries,
-        storedExpensePayerName,
-        storedBeneficiariesNames,
-      });
+    if (!expensePayer) {
+      showError(t("expenses-router-bad-request-error-missing-expense-payer"));
+      return;
+    }
 
-      changeFixedDebitorCreditorOrderSetting(groupCode, false);
-      devLog("Expense updated:", response);
-      navigate(route);
-    } catch (error) {
-      if (error?.response) {
-        handleApiErrors(error, setError, "expenses", displayErrorModal, t);
+    if (!selectedBeneficiaries.length) {
+      showError(
+        t(
+          "expenses-router-bad-request-error-at-least-1-expense-beneficiary-is-required",
+        ),
+      );
+      return;
+    }
+
+    if (!expenseAmount) {
+      showError(
+        t("expenses-router-unprocessable-error-expense-amount-missing"),
+      );
+      return;
+    }
+
+    try {
+      const payload = {
+        [COMMON_FIELDS.ID]: expenseId,
+        [COMMON_FIELDS.GROUP_CODE]: groupCode,
+        [EXPENSE_FIELDS.DESCRIPTION]: expenseDescription,
+        [EXPENSE_FIELDS.AMOUNT]: parseFloat(expenseAmount),
+        [EXPENSE_FIELDS.PAYER]: expensePayer._id,
+        [EXPENSE_FIELDS.BENEFICIARIES]: selectedBeneficiaries.map(
+          (beneficiary) => beneficiary._id,
+        ),
+      };
+
+      await updateExpense(payload);
+
+      navigate(navigateTo);
+    } catch (err) {
+      if (err?.response) {
+        handleApiErrors(err, setError, "expenses", showError, t);
       } else {
-        setError(t("generic-error-message"));
-        devLog("Error updating expense:", error);
-        displayErrorModal();
+        const genericMessage = t("generic-error-message");
+        setError(genericMessage);
+        debugLog("Error updating expense", { error: err.message });
+        showError(genericMessage);
       }
     }
   };
+
+  const isSubmitButtonVisible = hasFormChanged;
 
   return (
     <div className={styles.container}>
@@ -88,47 +114,41 @@ const UpdateExpense = ({
         <ExpenseDescriptionInput
           value={expenseDescription}
           onDescriptionChange={setExpenseDescription}
-          setFormChanged={setFormChanged}
+          setFormChanged={setHasFormChanged}
           isUpdate
         />
 
         <ExpenseAmountInput
           value={expenseAmount}
           onAmountChange={setExpenseAmount}
-          setFormChanged={setFormChanged}
+          setFormChanged={setHasFormChanged}
           isUpdate
         />
 
         <ExpensePayerSelect
-          expensePayerName={expensePayerName}
-          onPayerChange={setExpensePayerName}
+          expensePayer={expensePayer}
+          onPayerChange={setExpensePayer}
           groupMembers={groupMembers}
-          setFormChanged={setFormChanged}
+          setFormChanged={setHasFormChanged}
           isUpdate
         />
 
         <div className={styles.beneficiaries}>
           <ExpenseBeneficiariesInput
-            selectedBeneficiaries={selectedBeneficiaries}
+            expenseBeneficiaries={selectedBeneficiaries}
+            setExpenseBeneficiaries={setSelectedBeneficiaries}
             groupMembers={groupMembers}
-            onSelectedBeneficiariesChange={setSelectedBeneficiaries}
-            setFormChanged={setFormChanged}
+            setFormChanged={setHasFormChanged}
             isUpdate
           />
         </div>
 
-        {formChanged && (
+        {isSubmitButtonVisible && (
           <Button style={buttonStyles} variant='contained' type='submit'>
             {t("update-expense-button-text")}
           </Button>
         )}
       </form>
-
-      <ErrorModal
-        error={error}
-        onClose={handleCloseErrorModal}
-        isVisible={isErrorModalVisible}
-      />
     </div>
   );
 };

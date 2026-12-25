@@ -3,21 +3,15 @@ import axios from "axios";
 import { FormControlLabel, Switch } from "@mui/material";
 import { useTranslation } from "react-i18next";
 
-import { INACTIVE_DAYS } from "@client-constants/dataConstants";
-
-import useErrorModalVisibility from "@hooks/useErrorModalVisibility";
-
-import ErrorModal from "@components/ErrorModal/ErrorModal";
-
 import styles from "./ChangeDataPurgeSetting.module.css";
-import { devLog } from "@/utils/errorUtils";
-
-import { API_URL } from "@client-constants/apiConstants";
+import { useGlobalError } from "../../../context/ErrorContext.jsx";
+import API_URL from "../../../constants/apiConstants";
+import { devLog } from "../../../utils/errorUtils";
+import SYSTEM from "../../../../../shared/constants/system/systemConstants.js";
 
 const ChangeDataPurgeSetting = ({ groupCode, inactiveDataPurge }) => {
   const { t } = useTranslation();
-  const { isErrorModalVisible, displayErrorModal, handleCloseErrorModal } =
-    useErrorModalVisibility();
+  const { showError } = useGlobalError();
 
   const [error, setError] = useState(null);
   const [isActive, setIsActive] = useState(inactiveDataPurge);
@@ -36,10 +30,11 @@ const ChangeDataPurgeSetting = ({ groupCode, inactiveDataPurge }) => {
       );
 
       devLog("inactiveDataPurge setting updated:", response);
-    } catch (error) {
-      setError(t("generic-error-message"));
-      devLog("Error updating inactive group data purge setting:", error);
-      displayErrorModal();
+    } catch (apiError) {
+      const errorMessage = t("generic-error-message");
+      setError(errorMessage);
+      devLog("Error updating inactive group data purge setting:", apiError);
+      showError(errorMessage);
     }
   };
 
@@ -50,7 +45,7 @@ const ChangeDataPurgeSetting = ({ groupCode, inactiveDataPurge }) => {
       <div className={styles.box}>
         <p className={styles.explanation}>
           {t("change-data-purge-setting-explanation", {
-            days: INACTIVE_DAYS,
+            days: SYSTEM.GROUP_INACTIVITY_THRESHOLD_DAYS,
           })}
         </p>
 
@@ -67,12 +62,6 @@ const ChangeDataPurgeSetting = ({ groupCode, inactiveDataPurge }) => {
           />
         </form>
       </div>
-
-      <ErrorModal
-        error={error}
-        onClose={handleCloseErrorModal}
-        isVisible={isErrorModalVisible}
-      />
     </div>
   );
 };

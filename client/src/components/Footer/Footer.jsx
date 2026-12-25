@@ -1,10 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
-import LanguageToggle from "@/components/LanguageToggle/LanguageToggle";
-import { ROUTES } from "@client-constants/routesConstants";
-
 import styles from "./Footer.module.css";
+import LanguageToggle from "../LanguageToggle/LanguageToggle";
+import CLIENT_STATIC_ROUTES from "../../constants/clientStaticRoutesConstants.js";
+
+const { LEGAL_NOTICE, TERMS_AND_CONDITIONS } = CLIENT_STATIC_ROUTES;
 
 const Footer = () => {
   const { t } = useTranslation();
@@ -14,20 +15,11 @@ const Footer = () => {
       <span className={styles.localeSwitcher}>
         <LanguageToggle />
       </span>
-
-      <a
-        href='https://github.com/felixschmidt89/InstantSplit'
-        target='_blank'
-        rel='noopener noreferrer'
-        className={styles.link}>
-        {t("footer-github-link")}
-      </a>
-
-      <Link to={ROUTES.LEGAL_NOTICE} className={styles.link}>
+      <Link to={LEGAL_NOTICE} className={styles.link}>
         {t("footer-legal-notice-link")}
       </Link>
 
-      <Link to={ROUTES.TERMS_AND_CONDITIONS} className={styles.link}>
+      <Link to={TERMS_AND_CONDITIONS} className={styles.link}>
         {t("footer-t&c-link")}
       </Link>
     </footer>

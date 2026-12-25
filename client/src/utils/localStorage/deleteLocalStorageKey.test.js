@@ -1,63 +1,54 @@
+import LOCAL_STORAGE_KEYS from "../../constants/localStorageConstants.js";
+
 import {
   MOCK_DATA,
-  MOCK_ERROR_MESSAGES,
-} from "@shared-constants/testConstants";
-import { LOCAL_STORAGE_KEYS } from "@client-constants/localStorageConstants";
-import { setLocalStorageKey } from "./setLocalStorageKey";
-import { deleteLocalStorageKey } from "./deleteLocalStorageKey";
-import { debugLog } from "@shared-utils/debug/debugLog";
+  MOCK_LOGS,
+} from "../../../../shared/constants/test/testConstants.js";
+import debugLog from "../../../../shared/utils/debug/debugLog.js";
+import deleteLocalStorageKey from "./deleteLocalStorageKey.js";
+import getLocalStorageKey from "./getLocalStorageKey.js";
 
-jest.mock("./deleteLocalStorageKey");
-jest.mock("@shared-utils/debug/debugLog");
+jest.mock("../../../../shared/utils/debug/debugLog.js");
+jest.mock("./getLocalStorageKey.js");
 
-describe("setLocalStorageKey", () => {
+describe("deleteLocalStorageKey", () => {
   const mockKey = LOCAL_STORAGE_KEYS.ACTIVE_GROUP_CODE;
 
   beforeEach(() => {
-    localStorage.clear();
     jest.clearAllMocks();
   });
 
-  it("should store a string value directly", () => {
-    const result = setLocalStorageKey(mockKey, MOCK_DATA.STRING);
+  it("should return true and call localStorage.removeItem if the key exists", () => {
+    getLocalStorageKey.mockReturnValue(MOCK_DATA.STRING);
 
-    expect(localStorage.getItem(mockKey)).toBe(MOCK_DATA.STRING);
+    const result = deleteLocalStorageKey(mockKey);
+
+    expect(getLocalStorageKey).toHaveBeenCalledWith(mockKey);
+    expect(window.localStorage.removeItem).toHaveBeenCalledWith(mockKey);
     expect(result).toBe(true);
   });
 
-  it("should delegate to deleteLocalStorageKey when value is null", () => {
-    deleteLocalStorageKey.mockReturnValue(true);
+  it("should return false and not call localStorage.removeItem if the key does not exist", () => {
+    getLocalStorageKey.mockReturnValue(null);
 
-    const result = setLocalStorageKey(mockKey, null);
+    const result = deleteLocalStorageKey(mockKey);
 
-    expect(deleteLocalStorageKey).toHaveBeenCalledWith(mockKey);
-    expect(result).toBe(true);
-  });
-
-  it("should stringify and store an object value", () => {
-    const result = setLocalStorageKey(mockKey, MOCK_DATA.OBJECT);
-
-    expect(localStorage.getItem(mockKey)).toBe(
-      JSON.stringify(MOCK_DATA.OBJECT),
-    );
-    expect(result).toBe(true);
-  });
-
-  it("should return false and log error on exception", () => {
-    const setItemSpy = jest
-      .spyOn(Storage.prototype, "setItem")
-      .mockImplementation(() => {
-        throw new Error(MOCK_ERROR_MESSAGES.STORAGE_FULL);
-      });
-
-    const result = setLocalStorageKey(mockKey, MOCK_DATA.STRING);
-
+    expect(getLocalStorageKey).toHaveBeenCalledWith(mockKey);
+    expect(window.localStorage.removeItem).not.toHaveBeenCalled();
     expect(result).toBe(false);
-    expect(debugLog).toHaveBeenCalledWith(
-      expect.stringContaining("Error setting key"),
-      expect.any(Error),
-    );
+  });
 
-    setItemSpy.mockRestore();
+  it("should catch errors, log them via debugLog, and return false", () => {
+    getLocalStorageKey.mockImplementation(() => {
+      throw MOCK_LOGS.MOCK_ERROR;
+    });
+
+    const result = deleteLocalStorageKey(mockKey);
+
+    expect(debugLog).toHaveBeenCalledWith(
+      `Error deleting key "${mockKey}":`,
+      MOCK_LOGS.MOCK_ERROR,
+    );
+    expect(result).toBe(false);
   });
 });

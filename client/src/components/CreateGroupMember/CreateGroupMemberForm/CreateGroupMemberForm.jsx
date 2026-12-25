@@ -1,47 +1,63 @@
 import { useState, useRef, useEffect } from "react";
-import axios from "axios";
 import { useTranslation } from "react-i18next";
 
-import { devLog, handleApiErrors } from "@client-utils/errorUtils";
-import { sendFormSubmitButtonStyles } from "@client-constants/stylesConstants";
-
-import useErrorModalVisibility from "@hooks/useErrorModalVisibility";
-
-import ErrorModal from "@components/ErrorModal/ErrorModal";
-import FormSubmitButton from "@components/FormSubmitButton/FormSubmitButton";
+import apiPost from "../../../api/utils/apiPost.js";
+import buildGroupConfig from "../../../api/buildGroupConfig.js";
+import API_ROUTES from "../../../../../shared/constants/api/apiRouteConstants.js";
+import PAYLOAD_KEYS from "../../../../../shared/constants/api/payloadKeyConstants.js";
+import { useGroupContext } from "../../../context/GroupContext";
+import { useGlobalError } from "../../../context/ErrorContext";
+import { handleApiErrors } from "../../../utils/errorUtils";
+import STYLES from "../../../constants/stylesConstants";
+import FormSubmitButton from "../../FormSubmitButton/FormSubmitButton";
 
 import styles from "./CreateGroupMemberForm.module.css";
+import debugLog from "../../../../../shared/utils/debug/debugLog.js";
 
-import { API_URL } from "@client-constants/apiConstants";
-const CreateGroupMemberForm = ({ incrementRerenderTrigger, groupCode }) => {
+const { sendFormSubmitButtonStyles } = STYLES;
+const { MEMBERS } = API_ROUTES;
+const { MEMBER_KEYS } = PAYLOAD_KEYS;
+
+const CreateGroupMemberForm = () => {
   const { t } = useTranslation();
   const inputRef = useRef(null);
-  const { isErrorModalVisible, displayErrorModal, handleCloseErrorModal } =
-    useErrorModalVisibility();
+  const { showError } = useGlobalError();
+
+  const { refreshGroupMembers, activeGroupCode: groupCode } = useGroupContext();
 
   const [userName, setUserName] = useState("");
   const [error, setError] = useState(null);
 
-  const handleFormSubmit = async (e) => {
-    e.preventDefault();
+  const handleFormSubmit = async (event) => {
+    event.preventDefault();
+
+    const isUserNameEmpty = !userName.trim();
+    if (isUserNameEmpty) {
+      return;
+    }
+
     setError(null);
 
     try {
-      const response = await axios.post(`${API_URL}/users`, {
-        userName,
-        groupCode,
-      });
+      await apiPost(
+        `/${MEMBERS.BASE}`,
+        { [MEMBER_KEYS.MEMBER_NAME]: userName },
+        buildGroupConfig(groupCode),
+      );
 
-      devLog("User created:", response);
       setUserName("");
-      incrementRerenderTrigger();
-    } catch (error) {
-      if (error.response) {
-        handleApiErrors(error, setError, "users", displayErrorModal, t);
+
+      if (refreshGroupMembers) {
+        await refreshGroupMembers();
+      }
+    } catch (apiError) {
+      if (apiError.response) {
+        handleApiErrors(apiError, setError, "members", showError, t);
       } else {
-        setError(t("generic-error-message"));
-        devLog("Error creating user.", error);
-        displayErrorModal();
+        const genericMessage = t("generic-error-message");
+        setError(genericMessage);
+        debugLog("Error creating user", { error: apiError.message });
+        showError(genericMessage);
       }
     }
   };
@@ -56,21 +72,14 @@ const CreateGroupMemberForm = ({ incrementRerenderTrigger, groupCode }) => {
         <input
           type='text'
           value={userName}
-          onChange={(e) => setUserName(e.target.value)}
+          onChange={(event) => setUserName(event.target.value)}
           placeholder={t("create-group-members-membername-placeholder")}
           className={styles.inputField}
           ref={inputRef}
           autoFocus
         />
-
         <FormSubmitButton {...sendFormSubmitButtonStyles} />
       </form>
-
-      <ErrorModal
-        error={error}
-        onClose={handleCloseErrorModal}
-        isVisible={isErrorModalVisible}
-      />
     </div>
   );
 };

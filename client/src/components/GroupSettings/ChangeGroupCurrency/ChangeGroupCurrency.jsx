@@ -4,28 +4,26 @@ import { useTranslation } from "react-i18next";
 
 import { currenciesContent } from "../../../contents/currenciesContent";
 
-import { devLog } from "@client-utils/errorUtils";
-import { sendFormSubmitButtonStyles } from "@client-constants/stylesConstants";
-import { submitOnEnterClick } from "@client-utils/formUtils";
-import { findCurrencyLabel } from "@client-utils/currencyUtils";
-
-import useErrorModalVisibility from "@hooks/useErrorModalVisibility";
-import useEditPenVisibility from "@hooks/useEditPenVisibility";
-
-import FormSubmitButton from "@components/FormSubmitButton/FormSubmitButton";
-import ErrorModal from "@components/ErrorModal/ErrorModal";
-import EditPenButton from "@components/EditPenButton/EditPenButton";
-
 import styles from "./ChangeGroupCurrency.module.css";
+import { useGlobalError } from "../../../context/ErrorContext.jsx";
+import findCurrencyLabel from "../../../utils/currencyUtils";
+import useEditPenVisibility from "../../../hooks/useEditPenVisibility";
+import API_URL from "../../../constants/apiConstants";
+import { devLog } from "../../../utils/errorUtils";
 
-import { API_URL } from "@client-constants/apiConstants";
+import FormSubmitButton from "../../FormSubmitButton/FormSubmitButton";
+import STYLES from "../../../constants/stylesConstants";
+import EditPenButton from "../../EditPenButton/EditPenButton";
+import { submitOnEnter } from "../../../utils/form/submitOnEnter.js";
+
+const { sendFormSubmitButtonStyles } = STYLES;
 
 const ChangeGroupCurrency = ({ groupCurrency, groupCode }) => {
   const selectRef = useRef(null);
   const containerRef = useRef(null);
   const { t } = useTranslation();
-  const { isErrorModalVisible, displayErrorModal, handleCloseErrorModal } =
-    useErrorModalVisibility();
+
+  const { showError } = useGlobalError();
 
   const [currency, setCurrency] = useState({
     selectedCurrency: groupCurrency,
@@ -41,7 +39,7 @@ const ChangeGroupCurrency = ({ groupCurrency, groupCode }) => {
   );
 
   const handleFormSubmit = async (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
     setError(null);
 
     try {
@@ -58,15 +56,16 @@ const ChangeGroupCurrency = ({ groupCurrency, groupCode }) => {
         storedCurrency: currency.selectedCurrency,
       }));
       devLog("Group currency updated:", response);
-    } catch (error) {
-      setError(t("generic-error-message"));
-      displayErrorModal();
-      devLog("Error updating group currency:", error);
+    } catch (apiError) {
+      const errorMessage = t("generic-error-message");
+      setError(errorMessage);
+      showError(errorMessage);
+      devLog("Error updating group currency:", apiError);
     }
   };
 
-  const handleKeyDown = (e) => {
-    submitOnEnterClick(e, handleFormSubmit);
+  const handleKeyDown = (event) => {
+    submitOnEnter(event, handleFormSubmit);
   };
 
   return (
@@ -109,12 +108,6 @@ const ChangeGroupCurrency = ({ groupCurrency, groupCode }) => {
           </span>
         </div>
       )}
-
-      <ErrorModal
-        error={error}
-        onClose={handleCloseErrorModal}
-        isVisible={isErrorModalVisible}
-      />
     </div>
   );
 };

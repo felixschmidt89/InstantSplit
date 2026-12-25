@@ -1,23 +1,25 @@
 import { useTranslation } from "react-i18next";
 
-import { getActiveGroupCode } from "@/utils/localStorage/index.js";
-
-import useFetchGroupMembers from "@hooks/useFetchGroupMembers";
-
-import HelmetMetaTagsNetlify from "@components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify";
-import Spinner from "@components/Spinner/Spinner";
-import CreatePayment from "@components/Payments/CreatePayment/CreatePayment";
-import CreateGroupMemberCTA from "@components/GroupBalancesAndHistory/CreateGroupMemberCTA/CreateGroupMemberCTA";
-import InAppNavigationBar from "@components/InAppNavigation/InAppNavigationBar/InAppNavigationBar";
+import { useGroupContext } from "../../context/GroupContext";
+import HelmetMetaTagsNetlify from "../../components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify";
+import InAppNavigationBar from "../../components/InAppNavigation/InAppNavigationBar/InAppNavigationBar";
+import CreateGroupMemberCTA from "../../components/GroupBalancesAndHistory/CreateGroupMemberCTA/CreateGroupMemberCTA";
+import CreatePayment from "../../components/Payments/CreatePayment/CreatePayment";
+import Spinner from "../../components/Spinner/Spinner.jsx";
 
 import styles from "./CreatePaymentPage.module.css";
 
 const CreatePaymentPage = () => {
   const { t } = useTranslation();
 
-  const groupCode = getActiveGroupCode();
+  const {
+    activeGroupCode,
+    groupMembers,
+    isFetched: isMembersFetched,
+  } = useGroupContext();
 
-  const { groupMembers, isFetched } = useFetchGroupMembers(groupCode);
+  const isPageLoading = !isMembersFetched;
+  const hasSufficientMembers = groupMembers?.length > 1;
 
   return (
     <main>
@@ -27,14 +29,16 @@ const CreatePaymentPage = () => {
       <div className={styles.container}>
         <h1>{t("create-payment-page-header")}</h1>
 
-        {!isFetched && <Spinner />}
-
-        {isFetched &&
-          (groupMembers?.length <= 1 ? (
-            <CreateGroupMemberCTA />
-          ) : (
-            <CreatePayment groupMembers={groupMembers} groupCode={groupCode} />
-          ))}
+        {isPageLoading ? (
+          <Spinner />
+        ) : hasSufficientMembers ? (
+          <CreatePayment
+            groupMembers={groupMembers}
+            groupCode={activeGroupCode}
+          />
+        ) : (
+          <CreateGroupMemberCTA />
+        )}
       </div>
     </main>
   );

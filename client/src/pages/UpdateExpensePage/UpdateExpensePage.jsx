@@ -1,36 +1,46 @@
-import React from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import useExpenseUpdate from "../../hooks/useExpenseUpdate";
-import useDetermineUpdateTransactionPageOpeningSource from "../../hooks/useCheckUpdateTransactionPageHasBeenOpenedViaUserTransactionsHistoryOrGroupHistory";
+
+import { useGroupContext } from "../../context/GroupContext";
+import useExpenseUpdate from "../../hooks/useUpdateExpense";
+import useDetermineUpdateTransactionPageOpeningSource from "../../hooks/useUserOrigin";
 import HelmetMetaTagsNetlify from "../../components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify";
 import Spinner from "../../components/Spinner/Spinner";
 import UpdateExpense from "../../components/Expenses/UpdateExpense/UpdateExpense";
 import InAppNavigationBar from "../../components/InAppNavigation/InAppNavigationBar/InAppNavigationBar";
-import { ROUTES } from "../../constants/routesConstants";
+import NAV_LINKS from "../../constants/clientRouteLinks";
+
 import styles from "./UpdateExpensePage.module.css";
 
+const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
+
 const UpdateExpensePage = () => {
-  const { groupCode, expenseId } = useParams();
+  const { expenseId } = useParams();
   const { t } = useTranslation();
 
-  const { isChecked, openedViaGroupHistory, openedViaUserTransactionsHistory } =
+  const { activeGroupCode: groupCode, isFetched: isMembersFetched } =
+    useGroupContext();
+  const { isLoading: isExpenseLoading, expenseInfo } =
+    useExpenseUpdate(expenseId);
+
+  const { isOriginChecked, isFromGroupHistory, isFromUserHistory } =
     useDetermineUpdateTransactionPageOpeningSource();
 
-  const { isLoading, expenseInfo, groupMembers } = useExpenseUpdate(expenseId);
+  const isPageLoading = !isMembersFetched || isExpenseLoading;
+  // TODO: Update semantic variable name
+
+  const showGroupHistoryNavigation = isOriginChecked && isFromGroupHistory;
+  const showUserHistoryNavigation = isOriginChecked && isFromUserHistory;
 
   return (
     <main>
       <HelmetMetaTagsNetlify title={t("update-expense-page-title")} />
-
-      {isChecked && openedViaGroupHistory && (
-        <InAppNavigationBar previousRoute home />
-      )}
-      {isChecked && openedViaUserTransactionsHistory && (
+      {showGroupHistoryNavigation && <InAppNavigationBar previousRoute home />}
+      {showUserHistoryNavigation && (
         <InAppNavigationBar nestedPreviousRoute home />
       )}
 
-      {isLoading ? (
+      {isPageLoading ? (
         <Spinner />
       ) : (
         <>
@@ -38,10 +48,9 @@ const UpdateExpensePage = () => {
           <div className={styles.container}>
             <UpdateExpense
               groupCode={groupCode}
-              groupMembers={groupMembers}
               expenseId={expenseId}
               expenseInfo={expenseInfo}
-              route={ROUTES.INSTANT_SPLIT}
+              navigateTo={INSTANT_SPLIT}
             />
           </div>
         </>

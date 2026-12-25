@@ -1,35 +1,33 @@
 import express from 'express';
-import { check } from 'express-validator';
-import {
-  createPayment,
-  listAllPayments,
-  deleteAllPayments,
-  getPaymentInfo,
-  deletePayment,
-  updatePayment,
-} from '../controllers/paymentController.js';
-import developmentOnlyMiddleware from '../middleware/developmentOnlyMiddleware.js';
-import { paymentValidator } from '../validators/paymentValidator.js';
+import createPaymentController from '../controllers/payment/createPaymentController.js';
+import getPaymentInfoController from '../controllers/payment/getPaymentInfoController.js';
+import updatePaymentController from '../controllers/payment/updatePaymentController.js';
+import deletePaymentController from '../controllers/payment/deletePaymentController.js';
+import resetSettlementsMiddleware from '../middleware/group/resetSettlementsMiddleware.js';
+import touchGroupLastActiveMiddleware from '../middleware/group/touchGroupLastActiveMiddleware.js';
+import API_ROUTES from '../../shared/constants/api/apiRouteConstants.js';
 
-const router = express.Router();
+const { URL_PARAMS } = API_ROUTES;
+const { PAYMENT_ID } = URL_PARAMS;
 
-// Create payment
-router.post('/', paymentValidator, createPayment);
+const paymentRouter = express.Router({ mergeParams: true });
 
-// Update payment
-router.put('/:paymentId', paymentValidator, updatePayment);
+paymentRouter.use(touchGroupLastActiveMiddleware);
 
-// Get payment info by id
-router.get('/:paymentId', getPaymentInfo);
+paymentRouter.post('/', resetSettlementsMiddleware, createPaymentController);
 
-// Delete payment
-router.delete('/:paymentId', deletePayment);
+paymentRouter.get(`/:${PAYMENT_ID}`, getPaymentInfoController);
 
-// ROUTES FOR DEVELOPMENT/DEBUGGING PURPOSES ONLY
-//List all payments
-router.get('/debug/all', developmentOnlyMiddleware, listAllPayments);
+paymentRouter.patch(
+  `/:${PAYMENT_ID}`,
+  resetSettlementsMiddleware,
+  updatePaymentController,
+);
 
-//Delete all payments
-router.delete('/debug/all', developmentOnlyMiddleware, deleteAllPayments);
+paymentRouter.delete(
+  `/:${PAYMENT_ID}`,
+  resetSettlementsMiddleware,
+  deletePaymentController,
+);
 
-export default router;
+export default paymentRouter;

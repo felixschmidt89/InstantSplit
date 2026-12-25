@@ -1,13 +1,17 @@
-import { MOCK_DATA } from "@shared-constants/testConstants";
-import { LOCAL_STORAGE_KEYS } from "@client-constants/localStorageConstants";
-import { getStoredGroupCodes } from "./getStoredGroupCodes";
-import { getLocalStorageKey } from "./getLocalStorageKey";
-import { debugLog } from "@shared-utils/debug/debugLog";
+import LOG_LEVELS from "../../../../shared/constants/system/loggerConstants.js";
+import { MOCK_DATA } from "../../../../shared/constants/test/testConstants.js";
+import debugLog from "../../../../shared/utils/debug/debugLog.js";
+import LOCAL_STORAGE_KEYS from "../../constants/localStorageConstants.js";
 
-jest.mock("./getLocalStorageKey");
-jest.mock("@shared-utils/debug/debugLog");
+import getLocalStorageKey from "./getLocalStorageKey.js";
+import getStoredGroupCodesFromLocalStorage from "./getStoredGroupCodesFromLocalStorage.js";
 
-describe("getStoredGroupCodes", () => {
+const { LOG_ERROR } = LOG_LEVELS;
+
+jest.mock("./getLocalStorageKey.js");
+jest.mock("../../../../shared/utils/debug/debugLog.js");
+
+describe("getStoredGroupCodesFromLocalStorage", () => {
   const mockKey = LOCAL_STORAGE_KEYS.STORED_GROUP_CODES;
 
   beforeEach(() => {
@@ -17,7 +21,7 @@ describe("getStoredGroupCodes", () => {
   it("should return an empty array if no codes are stored", () => {
     getLocalStorageKey.mockReturnValue(null);
 
-    const result = getStoredGroupCodes();
+    const result = getStoredGroupCodesFromLocalStorage();
 
     expect(getLocalStorageKey).toHaveBeenCalledWith(mockKey);
     expect(result).toEqual([]);
@@ -26,7 +30,7 @@ describe("getStoredGroupCodes", () => {
   it("should parse and return an array when valid JSON is stored", () => {
     getLocalStorageKey.mockReturnValue(JSON.stringify(MOCK_DATA.ARRAY));
 
-    const result = getStoredGroupCodes();
+    const result = getStoredGroupCodesFromLocalStorage();
 
     expect(result).toEqual(MOCK_DATA.ARRAY);
   });
@@ -34,12 +38,13 @@ describe("getStoredGroupCodes", () => {
   it("should return an empty array and log an error if JSON parsing fails", () => {
     getLocalStorageKey.mockReturnValue(MOCK_DATA.STRING);
 
-    const result = getStoredGroupCodes();
+    const result = getStoredGroupCodesFromLocalStorage();
 
     expect(result).toEqual([]);
     expect(debugLog).toHaveBeenCalledWith(
       "Error parsing storedGroupCodes from local storage:",
-      expect.any(Error),
+      { error: expect.any(String) },
+      LOG_ERROR,
     );
   });
 });

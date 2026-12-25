@@ -1,5 +1,3 @@
-// React and Third-Party Libraries
-import React from "react";
 import { useTranslation } from "react-i18next";
 
 // Constants and Utils
@@ -7,36 +5,32 @@ import emojiConstants from "../../../constants/emojiConstants";
 
 // Components
 import DeleteResource from "../../DeleteResource/DeleteResource";
-import Emoji from "../../Emoji/Emoji";
+import Emoji from "../../Emoji/Emoji.jsx";
 import RenderDataAttributeWithAriaLabel from "../../RenderDataAttributeWithAriaLabel/RenderDataAttributeWithAriaLabel";
 import LinkToPage from "../../InAppNavigation/LinkToPage/LinkToPage";
+
+import NAV_LINKS from "../../../constants/clientRouteLinks.js";
 
 // Styles
 import styles from "./RenderGroupMemberPayment.module.css";
 
-/**
- * Component for rendering details of a groupmember's single payment.
- * @param {Object} props - The component props.
- * @param {Object} props.item - The payment item object.
- * @param {string} props.groupCode - The associated groupCode.
- * @param {Function} props.onDelete - Callback function for deleting the payment.
- * @returns {JSX.Element} React component. */
-const NoGroupMemberTransactions = ({
+const RenderGroupMemberPayment = ({
   item,
-  groupCode,
   onDeleteResource,
   groupCurrency,
 }) => {
   const { t } = useTranslation();
+
+  if (!item?.maker?.name || !item?.recipient?.name) {
+    return null;
+  }
 
   return (
     <div className={styles.payments}>
       {/* Left Column */}
       <div className={styles.leftColumn}>
         <span className={styles.paymentEmoji}>
-          <Emoji
-            ariaLabel={"payment emoji"}
-            emoji={emojiConstants.payment}></Emoji>
+          <Emoji ariaLabel={"payment emoji"} emoji={emojiConstants.payment} />
         </span>
         <ul>
           <li>
@@ -44,7 +38,7 @@ const NoGroupMemberTransactions = ({
               {t("groupmember-transaction-history-payment-by-key")}:{" "}
             </span>
             <RenderDataAttributeWithAriaLabel
-              attribute={item.paymentMaker.userName}
+              attribute={item.maker.name}
               ariaLabel={"name of the payment maker"}
             />
           </li>
@@ -53,7 +47,7 @@ const NoGroupMemberTransactions = ({
               {t("groupmember-transaction-history-payment-to-key")}:{" "}
             </span>
             <RenderDataAttributeWithAriaLabel
-              attribute={item.paymentRecipient.userName}
+              attribute={item.recipient.name}
               ariaLabel={"name of the payment recipient"}
             />
           </li>
@@ -79,13 +73,14 @@ const NoGroupMemberTransactions = ({
           )}
         </ul>
       </div>
+
       {/* Right Column */}
       <ul className={styles.rightColumn}>
         <li className={styles.amountLine}>
           <div className={styles.paymentAmount}>
             <div>
               <RenderDataAttributeWithAriaLabel
-                attribute={item.paymentAmount.toFixed(2)}
+                attribute={item.amount?.toFixed(2) || "0.00"}
                 ariaLabel={"payment amount"}
               />
               <span>{groupCurrency}</span>
@@ -94,7 +89,7 @@ const NoGroupMemberTransactions = ({
         </li>
         <li className={styles.actionLine}>
           <LinkToPage
-            to={`/update-payment/${groupCode}/${item._id}`}
+            to={NAV_LINKS.PAYMENT.UPDATE(item._id)}
             setNestedPreviousRoute={true}
             color='var(--color-signal)'
             hoverColor='var(--color-signal-dark'>
@@ -116,4 +111,4 @@ const NoGroupMemberTransactions = ({
   );
 };
 
-export default NoGroupMemberTransactions;
+export default RenderGroupMemberPayment;

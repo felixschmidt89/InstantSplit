@@ -1,17 +1,22 @@
-import useSettingsEmoji from "@hooks/useSettingsEmoji";
-import useIsSlimDevice from "@hooks/useIsSlimDevice";
-import useIsNotoEmojiFontLoaded from "@hooks/useIsNotoEmojiFontLoaded";
-import GroupActionsEmojiButton from "../GroupActionsEmojiButton/GroupActionsEmojiButton";
-import emojiConstants from "@/constants/emojiConstants";
-
-import styles from "./ActiveGroupBar.module.css";
 import { useTranslation } from "react-i18next";
 
-const ActiveGroupBar = () => {
-  const settingsEmoji = useSettingsEmoji();
-  const { t } = useTranslation();
-  const isSlimDevice = useIsSlimDevice();
+import useIsNotoEmojiFontLoaded from "../../hooks/useIsNotoEmojiFontLoaded";
+import useIsSlimDevice from "../../hooks/useIsSlimDevice";
+import useSettingsEmoji from "../../hooks/useSettingsEmoji";
 
+import GroupActionsEmojiButton from "../GroupActionsEmojiButton/GroupActionsEmojiButton";
+import emojiConstants from "../../constants/emojiConstants";
+
+import styles from "./ActiveGroupBar.module.css";
+import CLIENT_STATIC_ROUTES from "../../constants/clientStaticRoutesConstants.js";
+
+const { GROUP_SETTINGS, CREATE_MEMBERS, CREATE_EXPENSE, SETTLE_EXPENSES } =
+  CLIENT_STATIC_ROUTES;
+
+const ActiveGroupBar = () => {
+  const { t } = useTranslation();
+  const settingsEmoji = useSettingsEmoji();
+  const isSlimDevice = useIsSlimDevice();
   const { isLoaded, fontState } = useIsNotoEmojiFontLoaded();
 
   if (!isLoaded) {
@@ -25,7 +30,7 @@ const ActiveGroupBar = () => {
       aria-label='active group bar'
       data-font-state={fontState}>
       <GroupActionsEmojiButton
-        route={"group-settings"}
+        route={GROUP_SETTINGS}
         emoji={settingsEmoji}
         translateX={0}
         explanationText={t("active-group-bar-settings-emoji-copy")}
@@ -33,7 +38,7 @@ const ActiveGroupBar = () => {
       />
 
       <GroupActionsEmojiButton
-        route={"create-group-members"}
+        route={CREATE_MEMBERS}
         emoji={emojiConstants.member}
         plusIcon={true}
         plusIconTranslateX={-0.8}
@@ -45,7 +50,7 @@ const ActiveGroupBar = () => {
       />
 
       <GroupActionsEmojiButton
-        route={"create-expense"}
+        route={CREATE_EXPENSE}
         emoji={emojiConstants.expense}
         plusIcon={true}
         plusIconTranslateX={-0.6}
@@ -55,7 +60,7 @@ const ActiveGroupBar = () => {
       />
 
       <GroupActionsEmojiButton
-        route={"settle-expenses"}
+        route={SETTLE_EXPENSES}
         emoji={emojiConstants.settle}
         explanationText={t("active-group-bar-settle-emoji-copy")}
         ariaLabel='settle expenses emoji'

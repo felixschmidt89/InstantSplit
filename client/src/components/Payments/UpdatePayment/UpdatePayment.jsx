@@ -1,39 +1,33 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { Button } from "@mui/material";
 import { IoArrowDownOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import axios from "axios";
-
-import { devLog, handleApiErrors } from "@client-utils/errorUtils";
-import emojiConstants from "@client-constants/emojiConstants";
-import { MINIMUM_VALID_AMOUNT } from "@client-constants/dataConstants";
-import { buttonStyles } from "@client-constants/stylesConstants";
-import { ROUTES } from "@client-constants/routesConstants";
-
-import useErrorModalVisibility from "@hooks/useErrorModalVisibility";
-
-import PaymentAmountInput from "@components/Payments/PaymentAmountInput/PaymentAmountInput";
-import PaymentMakerSelect from "@components/Payments/PaymentMakerSelect/PaymentMakerSelect";
-import PaymentRecipientSelect from "@components/Payments/PaymentRecipientSelect/PaymentRecipientSelect";
-import ErrorModal from "@components/ErrorModal/ErrorModal";
-import Emoji from "@components/Emoji/Emoji";
-import RenderReactIcon from "@components/RenderReactIcon/RenderReactIcon";
+import { useNavigate } from "react-router-dom";
 
 import styles from "./UpdatePayment.module.css";
+import NAV_LINKS from "../../../constants/clientRouteLinks";
+import { useGroupContext } from "../../../context/GroupContext";
+import { useGlobalError } from "../../../context/ErrorContext.jsx";
+import API_URL from "../../../constants/apiConstants";
+import { devLog, handleApiErrors } from "../../../utils/errorUtils";
+import PaymentAmountInput from "../PaymentAmountInput/PaymentAmountInput";
+import PaymentMakerSelect from "../PaymentMakerSelect/PaymentMakerSelect";
+import emojiConstants from "../../../constants/emojiConstants";
+import Emoji from "../../Emoji/Emoji.jsx";
+import RenderReactIcon from "../../RenderReactIcon/RenderReactIcon";
+import PaymentRecipientSelect from "../PaymentRecipientSelect/PaymentRecipientSelect";
+import STYLES from "../../../constants/stylesConstants";
+import SYSTEM from "../../../../../shared/constants/system/systemConstants.js";
 
-import { API_URL } from "@client-constants/apiConstants";
+const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
+const buttonStyles = STYLES;
 
-const UpdatePayment = ({
-  groupMembers,
-  groupCode,
-  paymentDetails,
-  route = ROUTES.INSTANT_SPLIT,
-}) => {
+const UpdatePayment = ({ paymentDetails, navigateTo = INSTANT_SPLIT }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { isErrorModalVisible, displayErrorModal, handleCloseErrorModal } =
-    useErrorModalVisibility();
+  const { showError } = useGlobalError();
+  const { activeGroupCode, groupMembers } = useGroupContext();
 
   const {
     _id: paymentId,
@@ -54,7 +48,7 @@ const UpdatePayment = ({
 
   const isSubmitButtonVisible =
     formChanged &&
-    paymentAmount >= MINIMUM_VALID_AMOUNT &&
+    paymentAmount >= SYSTEM.MINIMUM_VALID_TRANSACTION_AMOUNT &&
     paymentMakerName &&
     paymentRecipientName;
 
@@ -64,7 +58,7 @@ const UpdatePayment = ({
 
     try {
       const response = await axios.put(`${API_URL}/payments/${paymentId}`, {
-        groupCode,
+        groupCode: activeGroupCode,
         paymentAmount,
         paymentMakerName,
         paymentRecipientName,
@@ -73,14 +67,15 @@ const UpdatePayment = ({
       });
 
       devLog("Payment updated:", response);
-      navigate(route);
-    } catch (error) {
-      if (error.response) {
-        handleApiErrors(error, setError, "payments", displayErrorModal, t);
+      navigate(navigateTo);
+    } catch (apiError) {
+      if (apiError.response) {
+        handleApiErrors(apiError, setError, "payments", showError, t);
       } else {
-        setError(t("generic-error-message"));
-        devLog("Error updating payment:", error);
-        displayErrorModal();
+        const genericMessage = t("generic-error-message");
+        setError(genericMessage);
+        devLog("Error updating payment:", apiError);
+        showError(genericMessage);
       }
     }
   };
@@ -140,12 +135,6 @@ const UpdatePayment = ({
             {t("update-payment-button-text")}
           </Button>
         )}
-
-        <ErrorModal
-          error={error}
-          onClose={handleCloseErrorModal}
-          isVisible={isErrorModalVisible}
-        />
       </div>
     </form>
   );

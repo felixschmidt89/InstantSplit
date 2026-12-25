@@ -1,65 +1,57 @@
 import { Schema, model } from 'mongoose';
-import { devLog } from '../utils/errorUtils.js';
+import GROUP_CONSTANTS from '../../shared/constants/models/groupConstants.js';
+import COMMON_CONSTANTS from '../../shared/constants/models/commonConstants.js';
+import CURRENCY from '../../shared/constants/domain/currencyConstants.js';
+import ERROR_CODES from '../../shared/constants/system/errorConstants.js';
+
+const { GROUP_FIELDS } = GROUP_CONSTANTS;
+const { COMMON_MODEL_NAMES, COMMON_FIELDS, COMMON_LIMITS } = COMMON_CONSTANTS;
+const { DEFAULT_CURRENCY } = CURRENCY;
+const { GROUP_ERRORS } = ERROR_CODES;
 
 const groupSchema = new Schema(
   {
-    groupCode: {
+    [COMMON_FIELDS.GROUP_CODE]: {
       type: String,
-      required: [true, 'Missing groupCode'],
-      index: true, // Index for quick lookups
+      required: true,
+      trim: true,
+      index: true,
+      immutable: true,
     },
-    groupName: {
+    [GROUP_FIELDS.NAME]: {
       type: String,
       trim: true,
-      required: [true, 'Missing group name'],
-      minlength: [1, 'The group name must be at least 1 characters long'],
-      maxlength: [30, 'The group name cannot exceed 30 characters'],
-      index: true, // Index for quick lookups
+      required: [true, GROUP_ERRORS.NAME_REQUIRED],
+      minlength: [COMMON_LIMITS.NAME_MIN_LENGTH, GROUP_ERRORS.NAME_TOO_SHORT],
+      maxlength: [COMMON_LIMITS.NAME_MAX_LENGTH, GROUP_ERRORS.NAME_TOO_LONG],
+      index: true,
     },
-    // groupName set during registration, used for client routing
-    initialGroupName: {
+    [GROUP_FIELDS.CURRENCY]: {
       type: String,
-      trim: true,
-      validate: {
-        validator: (value) => !/\//.test(value), // disallow slashes
-        message: 'The group name must not include slashes',
-      },
+      default: DEFAULT_CURRENCY,
     },
-    currency: { type: String, default: '€' },
-    lastActive: {
+    [GROUP_FIELDS.LAST_ACTIVE]: {
       type: Date,
       default: Date.now,
     },
-    // indicates whether group inactivity data purge is activated for the group.
-    inactiveDataPurge: {
+    [GROUP_FIELDS.DATA_PURGE_ENABLED]: {
       type: Boolean,
       default: true,
     },
-    fixedDebitorCreditorOrder: {
+    // TODO: Add functionality in FE and BE to enable payments feature
+    [GROUP_FIELDS.PAYMENTS_ENABLED]: {
       type: Boolean,
       default: false,
     },
+    [GROUP_FIELDS.SETTLEMENTS_CALCULATED]: {
+      type: Boolean,
+      default: false,
+    },
+    // TODO: Replace fixedDebitorCreditorOrder with GROUP_FIELDS.SETTLEMENTS_CALCULATED where ever it had been used
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+  },
 );
 
-/**
- * Sets the lastActive property to the current date and time, which is used for group inactivity data purge.
- * @memberof Group
- * @method setLastActive
- * @returns {Promise<void>} A Promise that resolves after the lastActive property is updated and saved.
- * @throws {Error} If there's an error setting the lastActive property.
- */ groupSchema.methods.setLastActive = async function () {
-  try {
-    this.lastActive = new Date();
-    await this.save();
-    devLog('lastActive set to now');
-  } catch (error) {
-    console.error('Error setting lastActive to now:', error);
-    throw error;
-  }
-};
-
-const Group = model('Group', groupSchema);
-
-export default Group;
+export default model(COMMON_MODEL_NAMES.GROUP, groupSchema);

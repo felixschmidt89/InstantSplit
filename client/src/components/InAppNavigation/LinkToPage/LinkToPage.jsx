@@ -1,16 +1,15 @@
-import { useNavigate, useLocation, Link } from "react-router-dom";
-import {
-  setPreviousRoute,
-  setNestedPreviousRoute,
-} from "@client-utils/localStorage";
+import { useLocation, Link, useNavigate } from "react-router-dom";
+
+import setNestedPreviousRouteInLocalStorage from "../../../utils/localStorage/setNestedPreviousRouteInLocalStorage.js";
+import setPreviousRouteInLocalStorage from "../../../utils/localStorage/setPreviousRouteInLocalStorage.js";
+
+import styles from "./LinkToPage.module.css";
 
 const LinkToPage = ({
   to,
   children,
-  setPreviousRoute: shouldSetPreviousRoute,
-  setNestedPreviousRoute: shouldSetNestedPreviousRoute,
-  color,
-  hoverColor,
+  setPreviousRoute,
+  setNestedPreviousRoute,
 }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -18,26 +17,19 @@ const LinkToPage = ({
   const handleLinkClick = (event) => {
     event.preventDefault();
 
-    if (shouldSetPreviousRoute) {
-      setPreviousRoute(pathname);
-    } else if (shouldSetNestedPreviousRoute) {
-      setNestedPreviousRoute(pathname);
+    if (setPreviousRoute) {
+      setPreviousRouteInLocalStorage(pathname);
+    }
+
+    if (setNestedPreviousRoute) {
+      setNestedPreviousRouteInLocalStorage(pathname);
     }
 
     navigate(to);
   };
 
   return (
-    <Link
-      to={to}
-      onClick={handleLinkClick}
-      style={{ color }}
-      onMouseEnter={(e) => {
-        if (hoverColor) e.target.style.color = hoverColor;
-      }}
-      onMouseLeave={(e) => {
-        e.target.style.color = color;
-      }}>
+    <Link to={to} onClick={handleLinkClick} className={styles.link}>
       {children}
     </Link>
   );

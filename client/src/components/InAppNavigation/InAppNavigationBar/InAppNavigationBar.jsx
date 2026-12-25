@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router-dom";
 import {
   IoArrowBackCircleOutline,
   IoCloseCircleOutline,
@@ -6,34 +5,37 @@ import {
 } from "react-icons/io5";
 import { GoHome } from "react-icons/go";
 import { useTranslation } from "react-i18next";
-
-import { debugLog } from "@shared-utils/debug";
-import {
-  getLocalStorageKey,
-  getActiveGroupCode,
-  deleteGroupCode,
-} from "@client-utils/localStorage";
-import { ROUTES } from "@client-constants/routesConstants";
-import { LOCAL_STORAGE_KEYS } from "@client-constants/localStorageConstants";
-import InstantSplitLogo from "@components/InstantSplitLogo/InstantSplitLogo";
+import { useNavigate } from "react-router-dom";
 
 import styles from "./InAppNavigationBar.module.css";
 
+import NAV_LINKS from "../../../constants/clientRouteLinks.js";
+
+import debugLog from "../../../../../shared/utils/debug/debugLog.js";
+import { useGroupContext } from "../../../context/GroupContext";
+import getNestedPreviousRouteFromLocalStorage from "../../../utils/localStorage/getNestedPreviousRouteFromLocalStorage.js";
+import getPreviousRouteFromLocalStorage from "../../../utils/localStorage/getPreviousRouteFromLocalStorage.js";
+import InstantSplitLogo from "../../InstantSplitLogo/InstantSplitLogo";
+
+const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
+
 const InAppNavigationBar = ({
   back = false,
-  backRoute = ROUTES.INSTANT_SPLIT,
+  backTo = INSTANT_SPLIT,
   abort = false,
-  abortRoute = ROUTES.INSTANT_SPLIT,
+  abortTo = INSTANT_SPLIT,
   previousRoute = false,
   nestedPreviousRoute = false,
   home = false,
-  homeRoute = ROUTES.INSTANT_SPLIT,
+  homeTo = INSTANT_SPLIT,
   forward = false,
-  forwardRoute = ROUTES.INSTANT_SPLIT,
+  forwardTo = INSTANT_SPLIT,
   logoOnly = false,
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+
+  const { activeGroupCode, removeGroup } = useGroupContext();
 
   const handleNavigation = (route) => {
     debugLog("Navigating to:", route);
@@ -41,25 +43,23 @@ const InAppNavigationBar = ({
   };
 
   const handleNestedNavigation = () => {
-    const localStorageKey = nestedPreviousRoute
-      ? LOCAL_STORAGE_KEYS.NESTED_PREVIOUS_ROUTE
-      : LOCAL_STORAGE_KEYS.PREVIOUS_ROUTE;
-
-    const retrievedRoute = getLocalStorageKey(localStorageKey);
+    const retrievedRoute = nestedPreviousRoute
+      ? getNestedPreviousRouteFromLocalStorage()
+      : getPreviousRouteFromLocalStorage();
 
     if (!retrievedRoute) {
-      debugLog(`Navigation aborted: No route found for key ${localStorageKey}`);
+      debugLog("Navigation aborted: No stored route found.");
       return;
     }
 
-    debugLog("Navigating to:", retrievedRoute);
+    debugLog("Navigating to stored route:", retrievedRoute);
     navigate(retrievedRoute);
   };
 
   const handleAbort = (route) => {
-    const groupCode = getActiveGroupCode();
-    deleteGroupCode(groupCode);
-    debugLog("Navigating to main application");
+    removeGroup(activeGroupCode);
+    debugLog("Aborted and navigating to:", route);
+
     navigate(route);
   };
 
@@ -69,7 +69,7 @@ const InAppNavigationBar = ({
         {back && (
           <div
             className={styles.iconContainer}
-            onClick={() => handleNavigation(backRoute)}>
+            onClick={() => handleNavigation(backTo)}>
             <IoArrowBackCircleOutline
               className={`${styles.leftAlignedIcon} ${styles.icon}`}
             />
@@ -93,7 +93,7 @@ const InAppNavigationBar = ({
         {abort && (
           <div
             className={styles.iconContainer}
-            onClick={() => handleAbort(abortRoute)}>
+            onClick={() => handleAbort(abortTo)}>
             <IoCloseCircleOutline
               className={`${styles.leftAlignedIcon} ${styles.icon}`}
             />
@@ -103,17 +103,19 @@ const InAppNavigationBar = ({
           </div>
         )}
       </div>
+
       <div className={styles.middleLogo}>
         <InstantSplitLogo
           className={styles.instantSplitLogo}
-          linkToInstantSplitPage={!logoOnly && !forward}
+          isLink={!logoOnly && !forward}
         />
       </div>
+
       <div className={styles.rightIcon}>
         {home && (
           <div
             className={styles.iconContainer}
-            onClick={() => handleNavigation(homeRoute)}>
+            onClick={() => handleNavigation(homeTo)}>
             <GoHome className={`${styles.rightAlignedIcon} ${styles.icon}`} />
             <div className={styles.text}>
               {t("in-app-navigation-main-icon-text")}
@@ -123,7 +125,7 @@ const InAppNavigationBar = ({
         {forward && (
           <div
             className={styles.iconContainer}
-            onClick={() => handleNavigation(forwardRoute)}>
+            onClick={() => handleNavigation(forwardTo)}>
             <IoArrowForwardCircleOutline
               className={`${styles.rightAlignedIcon} ${styles.icon}`}
             />

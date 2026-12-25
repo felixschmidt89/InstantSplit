@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { useTranslation } from "react-i18next";
 
-import { API_ROUTES } from "@shared-constants/apiRoutesConstants";
-import { API_URL } from "@client-constants/apiConstants";
-import { getStoredGroupCodes } from "@/utils/localStorage";
-import { debugLog } from "@shared-utils/debug/debugLog";
+import getStoredGroupCodesFromLocalStorage from "../utils/localStorage/getStoredGroupCodesFromLocalStorage.js";
+import debugLog from "../../../shared/utils/debug/debugLog.js";
+import fetchStoredGroupNames from "../api/groups/fetchStoredGroupNames";
+
+// TODO: Refactor and hide group codes so that they are not exposed in the API endpoint
 
 const useGetStoredGroupsNames = (activeGroupCode) => {
   const { t } = useTranslation();
@@ -14,35 +14,29 @@ const useGetStoredGroupsNames = (activeGroupCode) => {
   const [isFetched, setIsFetched] = useState(false);
   const [error, setError] = useState(null);
 
-  const { GROUPS } = API_ROUTES;
-
   useEffect(() => {
-    const fetchGroupNames = async () => {
+    const getNames = async () => {
       setIsFetched(false);
       setError(null);
 
       try {
-        const groupCodesArray = getStoredGroupCodes();
+        const groupCodesArray = getStoredGroupCodesFromLocalStorage();
 
         if (!groupCodesArray?.length) {
           setStoredGroups([]);
           return;
         }
 
-        const groupCodesString = groupCodesArray.join(",");
-        const endpoint = `${API_URL}/${GROUPS.GROUPS_BASE}/${GROUPS.STORED_GROUP_NAMES}`;
+        const { groupNamesAndGroupCodes } =
+          await fetchStoredGroupNames(groupCodesArray);
 
-        const { data } = await axios.get(endpoint, {
-          params: { storedGroupCodes: groupCodesString },
-        });
+        const allGroups = groupNamesAndGroupCodes || [];
 
-        const allGroups = data?.groupNamesAndGroupCodes || [];
-
-        const otherGroups = allGroups.filter(
+        const notActiveGroups = allGroups.filter(
           (group) => group.groupCode !== activeGroupCode,
         );
 
-        setStoredGroups(otherGroups);
+        setStoredGroups(notActiveGroups);
       } catch (err) {
         debugLog("Error fetching stored group names:", err);
         setError(t("generic-error-message"));
@@ -51,8 +45,8 @@ const useGetStoredGroupsNames = (activeGroupCode) => {
       }
     };
 
-    fetchGroupNames();
-  }, [activeGroupCode, t, GROUPS.GROUPS_BASE, GROUPS.STORED_GROUP_NAMES]);
+    getNames();
+  }, [activeGroupCode, t]);
 
   return { storedGroups, isFetched, error };
 };

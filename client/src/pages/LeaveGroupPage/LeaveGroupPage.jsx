@@ -3,29 +3,27 @@ import ExitToAppIcon from "@mui/icons-material/ExitToApp";
 import { Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
 
-import {
-  deleteNestedPreviousRoute,
-  deletePreviousRoute,
-  deleteStoredView,
-  getFirstGroupCode,
-  setActiveGroupCode,
-} from "@client-utils/localStorage";
-import { buttonStyles } from "@client-constants/stylesConstants";
-import { ROUTES } from "@client-constants/routesConstants";
-
-import HelmetMetaTagsNetlify from "@components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify";
-import CopyToClipboard from "@components/CopyToClipboard/CopyToClipboard";
-import InAppNavigationBar from "@components/InAppNavigation/InAppNavigationBar/InAppNavigationBar";
-import ConfirmationModal from "@components/ConfirmationModal/ConfirmationModal";
-
 import styles from "./LeaveGroupPage.module.css";
-import useConfirmationModalLogicAndActions from "@hooks/useConfirmationModalLogicAndActions";
-import { deleteGroupCode } from "@/utils/localStorage/deleteGroupCode";
+import { useGroupContext } from "../../context/GroupContext";
+import useConfirmationModalLogicAndActions from "../../hooks/useConfirmationModalLogicAndActions";
+import deleteNestedPreviousRouteFromLocalStorage from "../../utils/localStorage/deleteNestedPreviousRouteFromLocalStorage.js";
+import deletePreviousRouteFromLocalStorage from "../../utils/localStorage/deletePreviousRouteFromLocalStorage.js";
+import deleteStoredViewFromLocalStorage from "../../utils/localStorage/deleteStoredViewFromLocalStorage.js";
+import NAV_LINKS from "../../constants/clientRouteLinks.js";
+import HelmetMetaTagsNetlify from "../../components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify";
+import InAppNavigationBar from "../../components/InAppNavigation/InAppNavigationBar/InAppNavigationBar";
+import CopyToClipboard from "../../components/CopyToClipboard/CopyToClipboard";
+import ConfirmationModal from "../../components/ConfirmationModal/ConfirmationModal";
+import buttonStyles from "../../constants/stylesConstants";
+
+const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
 
 const LeaveGroupPage = () => {
   const { groupName, groupCode } = useParams();
   const navigate = useNavigate();
   const { t } = useTranslation();
+
+  const { removeGroup } = useGroupContext();
 
   const {
     isConfirmationVisible,
@@ -33,17 +31,11 @@ const LeaveGroupPage = () => {
     handleShowConfirmation,
     handleHideConfirmation,
   } = useConfirmationModalLogicAndActions([
-    () => deleteStoredView(),
-    () => deletePreviousRoute(),
-    () => deleteNestedPreviousRoute(),
-    () => deleteGroupCode(groupCode),
-    () => {
-      const newGroupCode = getFirstGroupCode();
-      if (newGroupCode) setActiveGroupCode(newGroupCode);
-    },
-    () => {
-      navigate(ROUTES.INSTANT_SPLIT);
-    },
+    () => deleteStoredViewFromLocalStorage(),
+    () => deletePreviousRouteFromLocalStorage(),
+    () => deleteNestedPreviousRouteFromLocalStorage(),
+    () => removeGroup(groupCode),
+    () => navigate(INSTANT_SPLIT),
   ]);
 
   return (

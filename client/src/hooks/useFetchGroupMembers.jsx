@@ -1,49 +1,93 @@
-// React and Third-Party Libraries
-import { useState, useEffect } from "react";
-import axios from "axios";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import LOG_LEVELS from "../../../shared/constants/system/loggerConstants.js";
+import fetchGroupMembers from "../api/members/fetchGroupMembers.js";
+import debugLog from "../../../shared/utils/debug/debugLog.js";
+import usePolling from "./usePolling.jsx";
 
-// Constants and Utils
-import { devLog } from "../utils/errorUtils";
+const { LOG_ERROR } = LOG_LEVELS;
 
-// API
-import { API_URL } from "@client-constants/apiConstants";
-/**
- * Custom hook for fetching group members.
- *
- * @param {string} groupCode - The groupCode of the group to fetch members for.
- * @returns {Object} - Object containing group members and fetch status.
- * @property {string[]} groupMembers - Array of group members' usernames.
- * @property {boolean} isFetched - Indicates whether the group members have been successfully fetched.
- * @property {Error|null} error - The error object if an error occurred during fetching, otherwise null.
- */
 const useFetchGroupMembers = (groupCode) => {
   const { t } = useTranslation();
+
   const [groupMembers, setGroupMembers] = useState([]);
   const [isFetched, setIsFetched] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    const fetchGroupMembers = async () => {
-      try {
-        const response = await axios.get(
-          `${API_URL}/users/byGroupCode/${groupCode}`,
-        );
-        const userData = response.data.users;
-        const userNames = userData.map((user) => user.userName);
-        devLog("Group members fetched:", response);
-        setGroupMembers(userNames);
-        setIsFetched(true);
-      } catch (error) {
-        devLog("Error fetching group members:", error);
-        setError(t("generic-error-message"));
-      }
-    };
+  const runningRequestRef = useRef(null);
+  const currentGroupCodeRef = useRef(groupCode);
 
-    fetchGroupMembers();
+  const getMembers = useCallback(
+    async (isPolling = false) => {
+      if (!groupCode || groupCode !== currentGroupCodeRef.current) return;
+      if (isPolling && runningRequestRef.current) return;
+
+      const request = {};
+      runningRequestRef.current = request;
+
+      try {
+        const response = await fetchGroupMembers(groupCode);
+
+        if (runningRequestRef.current !== request) return;
+
+        // Renamed from response.users to response.members
+        if (response?.members) {
+          setGroupMembers(response.members);
+          setIsFetched(true);
+        }
+
+        setError(null);
+      } catch (err) {
+        if (runningRequestRef.current !== request) return;
+
+        debugLog(
+          "Hook Error: useFetchGroupMembers",
+          { error: err.message },
+          LOG_ERROR,
+        );
+
+        if (!isPolling) {
+          setError(t("generic-error-message"));
+        }
+      } finally {
+        if (runningRequestRef.current === request) {
+          setIsLoading(false);
+          runningRequestRef.current = null;
+        }
+      }
+    },
+    [groupCode, t],
+  );
+
+  // Drops the previous group's members and its running request on a group switch.
+  useEffect(() => {
+    if (groupCode === currentGroupCodeRef.current) return;
+
+    currentGroupCodeRef.current = groupCode;
+    runningRequestRef.current = null;
+    setGroupMembers([]);
+    setIsFetched(false);
+    setIsLoading(false);
+    setError(null);
   }, [groupCode]);
 
-  return { groupMembers, isFetched, error };
+  useEffect(() => {
+    if (groupCode && !isFetched) {
+      setIsLoading(true);
+      if (!runningRequestRef.current) getMembers(false);
+    }
+  }, [groupCode, getMembers, isFetched]);
+
+  usePolling(() => getMembers(true));
+
+  return {
+    groupMembers,
+    isFetched,
+    isLoading,
+    error,
+    refetch: getMembers,
+  };
 };
 
 export default useFetchGroupMembers;

@@ -1,26 +1,47 @@
 import { Schema, model } from 'mongoose';
+import PAYMENT from '../../shared/constants/models/paymentConstants.js';
+import COMMON from '../../shared/constants/models/commonConstants.js';
+import ERROR_CODES from '../../shared/constants/system/errorConstants.js';
+
+const { PAYMENT_FIELDS, PAYMENT_TYPE } = PAYMENT;
+const { COMMON_MODEL_NAMES, COMMON_FIELDS, COMMON_LIMITS } = COMMON;
+const { PAYMENT_ERRORS } = ERROR_CODES;
 
 const paymentSchema = new Schema(
   {
-    paymentAmount: {
-      type: Number,
-      required: [true, 'Missing payment amount'],
-      min: [0.01, 'The payment amount must be at least 0.01.'],
-      max: [99999.99, 'The payment amount may not exceed 99999.99'],
-    },
-    paymentMaker: {
-      type: Schema.Types.ObjectId,
-      ref: 'User',
-      required: [true, 'Missing ID of the person who made the payment'],
-    },
-    paymentRecipient: {
-      type: Schema.Types.ObjectId,
-      ref: 'User',
-      required: [true, 'Missing ID of the person who received the payment'],
-    },
-    groupCode: {
+    [COMMON_FIELDS.TRANSACTION_TYPE]: {
       type: String,
-      required: [true, 'Missing groupCode'],
+      default: PAYMENT_TYPE,
+      immutable: true,
+    },
+    [PAYMENT_FIELDS.AMOUNT]: {
+      type: Number,
+      required: [true, PAYMENT_ERRORS.AMOUNT_REQUIRED],
+      min: [
+        COMMON_LIMITS.TRANSACTION_AMOUNT_MIN,
+        PAYMENT_ERRORS.AMOUNT_TOO_LOW,
+      ],
+      max: [
+        COMMON_LIMITS.TRANSACTION_AMOUNT_MAX,
+        PAYMENT_ERRORS.AMOUNT_TOO_HIGH,
+      ],
+    },
+    [PAYMENT_FIELDS.MAKER]: {
+      type: Schema.Types.ObjectId,
+      ref: COMMON_MODEL_NAMES.MEMBER,
+      required: [true, PAYMENT_ERRORS.MAKER_REQUIRED],
+    },
+    [PAYMENT_FIELDS.RECIPIENT]: {
+      type: Schema.Types.ObjectId,
+      ref: COMMON_MODEL_NAMES.MEMBER,
+      required: [true, PAYMENT_ERRORS.RECIPIENT_REQUIRED],
+    },
+    [COMMON_FIELDS.GROUP_CODE]: {
+      type: String,
+      required: true,
+      trim: true,
+      index: true,
+      immutable: true,
     },
   },
   {
@@ -28,6 +49,4 @@ const paymentSchema = new Schema(
   },
 );
 
-const Payment = model('Payment', paymentSchema);
-
-export default Payment;
+export default model(COMMON_MODEL_NAMES.PAYMENT, paymentSchema);

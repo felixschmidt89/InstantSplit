@@ -1,67 +1,76 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { buttonStyles } from "../../constants/stylesConstants";
+import buttonStyles from "../../constants/stylesConstants";
 import useDeleteResource from "../../hooks/useDeleteResource";
 import ConfirmationModal from "../ConfirmationModal/ConfirmationModal";
-import { ROUTES } from "../../constants/routesConstants";
+
+import NAV_LINKS from "../../constants/clientRouteLinks.js";
+
 import styles from "./DeleteResource.module.css";
+
+const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
 
 const DeleteResource = ({
   resourceId,
   resourceType,
-  route = ROUTES.INSTANT_SPLIT,
+  route = INSTANT_SPLIT,
   isButton = true,
   navigateOnDelete = true,
-  showResourceType = true,
   onDeleteResource,
 }) => {
   const { t } = useTranslation();
   const [isConfirmationVisible, setIsConfirmationVisible] = useState(false);
   const [localError, setLocalError] = useState(null);
 
+  const redirectPath = navigateOnDelete ? route : undefined;
+
   const { deleteResource, error: hookError } = useDeleteResource(
     resourceType,
     resourceId,
-    navigateOnDelete ? route : null,
+    redirectPath,
   );
 
   useEffect(() => {
+    // TODO: Centralize error handling and transformation logic in a utility function for consistency across the app
     if (hookError) {
-      // TODO: Make this transformation a proper utility function
       const transformedError = `delete-resource-error-${hookError
         .toLowerCase()
         .replace(/[^\w\s]|_/g, "")
-        .replaceAll(" ", "-")}`;
+        .replace(/\s+/g, "-")}`;
       setLocalError(transformedError);
     } else {
       setLocalError(null);
     }
   }, [hookError]);
 
-  const handleDelete = () => {
-    deleteResource();
-    onDeleteResource?.(resourceId);
+  const handleDelete = async () => {
+    try {
+      await deleteResource();
+
+      setIsConfirmationVisible(false);
+      if (onDeleteResource) await onDeleteResource();
+    } catch (err) {
+      // TODO: Drop
+      if (import.meta.env.DEV) {
+        console.error("Deletion failed:", err);
+      }
+    }
   };
 
-  const handleShowConfirmation = () => {
-    setIsConfirmationVisible(true);
-  };
-
-  const handleHideConfirmation = () => {
-    setIsConfirmationVisible(false);
-  };
+  const handleShowConfirmation = () => setIsConfirmationVisible(true);
+  const handleHideConfirmation = () => setIsConfirmationVisible(false);
 
   return (
     <div className={styles.container}>
       {isButton ? (
         <Button
           onClick={handleShowConfirmation}
-          style={buttonStyles}
+          sx={buttonStyles}
           color='error'
           variant='outlined'
-          type='submit'
+          type='button'
           endIcon={<DeleteIcon />}>
           {t("delete-resource-delete-copy")}
         </Button>
@@ -69,7 +78,9 @@ const DeleteResource = ({
         <span
           className={styles.link}
           onClick={handleShowConfirmation}
-          role='button'>
+          role='button'
+          tabIndex={0}
+          onKeyDown={(e) => e.key === "Enter" && handleShowConfirmation()}>
           {t("delete-resource-delete-copy")}
         </span>
       )}

@@ -1,42 +1,64 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
-import { useTranslation } from "react-i18next";
 
-import { devLog } from "@client-utils/errorUtils";
-import {
-  calculateAndAddUserBalance,
-  changeFixedDebitorCreditorOrderSetting,
-  filterUnsettledUsers,
-  getGroupHasPersistedDebitorCreditorOrder,
-  groupUsersPerPositiveOrNegativeUserBalance,
-} from "@client-utils/settlementUtils";
+import useHasGroupPersistedSettlements from "../../../hooks/useHasGroupPersistedSettlements.jsx";
+import useFetchUnsettledGroupMembers from "../../../hooks/useUnsettledGroupMembers.jsx";
+import useUpdateGroupHasPersistedSettlements from "../../../hooks/useUpdateGroupHasPersistedSettlements.jsx";
 
-import useFetchGroupCurrency from "@hooks/useFetchGroupCurrency";
+import fetchSettlements from "../../../api/settlements/fetchSettlements.js";
+import fetchGroupCurrency from "../../../api/groups/fetchGroupCurrency.js";
 
-import Spinner from "@components/Spinner/Spinner";
-import ErrorDisplay from "@components/ErrorDisplay/ErrorDisplay";
-import ExpensesSettled from "@components/SettleExpenses/ExpensesSettled/ExpensesSettled";
-import RenderSettlementPaymentSuggestions from "@components/SettleExpenses/RenderSettlementPaymentSuggestions/RenderSettlementPaymentSuggestions";
+import { useGroupContext } from "../../../context/GroupContext.jsx";
+import { useGlobalError } from "../../../context/ErrorContext.jsx";
+
+import useApi from "../../../hooks/api/useApi.jsx";
+
+import LOG_LEVELS from "../../../../../shared/constants/system/loggerConstants.js";
+import debugLog from "../../../../../shared/utils/debug/debugLog.js";
+
+import RenderSettlementPaymentSuggestions from "../RenderSettlementPaymentSuggestions/RenderSettlementPaymentSuggestions.jsx";
+import Spinner from "../../Spinner/Spinner.jsx";
+import ExpensesSettled from "../ExpensesSettled/ExpensesSettled.jsx";
+import ErrorDisplay from "../../ErrorDisplay/ErrorDisplay.jsx";
 
 import styles from "./SettleExpenses.module.css";
-import { getActiveGroupCode } from "@/utils/localStorage/index.js";
+import { groupUsersPerPositiveOrNegativeUserBalance } from "../../../utils/settlementUtils.jsx";
 
-import { API_URL } from "@client-constants/apiConstants";
+const { ERROR, INFO } = LOG_LEVELS;
 
 const SettleExpenses = () => {
-  const { t } = useTranslation();
+  const { activeGroupCode: groupCode } = useGroupContext();
+  const { showError } = useGlobalError();
 
-  const groupCode = getActiveGroupCode();
-  const { groupCurrency, isFetched: groupCurrencyIsFetched } =
-    useFetchGroupCurrency(groupCode);
+  const {
+    data: currencyData,
+    isFetched: groupCurrencyIsFetched,
+    execute: executeFetchCurrency,
+  } = useApi(fetchGroupCurrency);
 
-  const [unsettledUsers, setUnsettledUsers] = useState([]);
-  const [error, setError] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const {
+    hasPersistedSettlements,
+    isFetched: isPersistedOrderFetched,
+    error: persistedOrderError,
+  } = useHasGroupPersistedSettlements(groupCode);
+
+  const {
+    unsettledUsers,
+    isLoading: isUnsettledUsersLoading,
+    error: unsettledUsersError,
+  } = useFetchUnsettledGroupMembers(groupCode);
+
+  const {
+    updateStatus: updatePersistedStatus,
+    error: updateStatusError,
+    isLoading: isUpdatingStatus,
+  } = useUpdateGroupHasPersistedSettlements();
+
+  const [displayError, setDisplayError] = useState(null);
   const [fixedDebitorCreditorOrder, setFixedDebitorCreditorOrder] =
     useState(null);
-  const [statusError, setStatusError] = useState(null);
   const [persistedSettlements, setPersistedSettlements] = useState([]);
+
+  const groupCurrency = currencyData?.currency || null;
 
   const { positiveBalanceUsers, negativeBalanceUsers } =
     groupUsersPerPositiveOrNegativeUserBalance(
@@ -45,130 +67,99 @@ const SettleExpenses = () => {
     );
 
   useEffect(() => {
-    const getFixedDebitorCreditorOrderSetting = async () => {
-      try {
-        const result =
-          await getGroupHasPersistedDebitorCreditorOrder(groupCode);
-
-        if (result?.success) {
-          setFixedDebitorCreditorOrder(result.data);
-          devLog("Fixed debitor/creditor order status:", result.data);
-        } else {
-          setStatusError(result?.error || t("generic-error-message"));
-        }
-      } catch (error) {
-        devLog("Error fetching fixedDebitorCreditorOrder status:", error);
-        setStatusError(t("generic-error-message"));
-      }
-    };
-
-    getFixedDebitorCreditorOrderSetting();
-  }, [groupCode, t]);
+    if (groupCode && !groupCurrencyIsFetched) {
+      executeFetchCurrency(groupCode).catch(showError);
+    }
+  }, [groupCode, groupCurrencyIsFetched, executeFetchCurrency, showError]);
 
   useEffect(() => {
-    const fetchAndIdentifyUnsettledUsers = async () => {
-      try {
-        const response = await axios.get(
-          `${API_URL}/users/byGroupCode/${groupCode}`,
-        );
-        const responseData = response.data;
-        devLog("User details fetched:", response);
+    if (isPersistedOrderFetched) {
+      setFixedDebitorCreditorOrder(hasPersistedSettlements);
+    }
+  }, [hasPersistedSettlements, isPersistedOrderFetched]);
 
-        if (responseData?.users?.length) {
-          const userDetails = responseData.users.map((user) =>
-            calculateAndAddUserBalance(user),
-          );
-          const unsettledUserDetails = filterUnsettledUsers(userDetails);
-
-          devLog("Unsettled users identified:", unsettledUserDetails);
-          setUnsettledUsers(unsettledUserDetails);
-        } else {
-          setUnsettledUsers([]);
-        }
-
-        setIsLoading(false);
-      } catch (error) {
-        devLog(
-          "Error fetching and identifying users with unsettled balances:",
-          error,
-        );
-        setError(t("generic-error-message"));
-        setIsLoading(false);
-      }
-    };
-
-    fetchAndIdentifyUnsettledUsers();
-  }, [groupCode, t]);
+  useEffect(() => {
+    if (persistedOrderError) setDisplayError(persistedOrderError);
+    if (unsettledUsersError) setDisplayError(unsettledUsersError);
+    if (updateStatusError) setDisplayError(updateStatusError);
+  }, [persistedOrderError, unsettledUsersError, updateStatusError]);
 
   useEffect(() => {
     if (fixedDebitorCreditorOrder === true) {
-      const fetchPersistedSettlements = async () => {
+      const getPersistedSettlements = async () => {
         try {
-          const response = await axios.get(
-            `${API_URL}/settlements/${groupCode}`,
-          );
-          const settlements = response.data?.settlements || [];
+          const data = await fetchSettlements(groupCode);
+          const settlements = data?.settlements || [];
 
           setPersistedSettlements(settlements);
-          devLog("Persisted settlements fetched:", response.data);
 
           if (!settlements?.length) {
-            await changeFixedDebitorCreditorOrderSetting(groupCode, false);
+            await updatePersistedStatus(groupCode, false);
             setFixedDebitorCreditorOrder(false);
-            devLog(
+            debugLog(
               "No persisted settlements, set fixedDebitorCreditorOrder to false",
+              {},
+              INFO,
             );
           }
         } catch (error) {
-          devLog("Error fetching persisted settlements:", error);
+          debugLog(
+            "Error fetching persisted settlements",
+            { error: error.message },
+            ERROR,
+          );
 
           if (
             error.response?.data?.message ===
             "No settlements found for this group"
           ) {
             setPersistedSettlements([]);
-            await changeFixedDebitorCreditorOrderSetting(groupCode, false);
+            await updatePersistedStatus(groupCode, false);
             setFixedDebitorCreditorOrder(false);
-            devLog(
+            debugLog(
               "No settlements found, set fixedDebitorCreditorOrder to false",
+              {},
+              INFO,
             );
           } else {
-            setError(
-              error.response?.data?.message || t("generic-error-message"),
+            setDisplayError(
+              error.response?.data?.message || "An error occurred",
             );
           }
         }
       };
 
-      fetchPersistedSettlements();
+      getPersistedSettlements();
     }
-  }, [fixedDebitorCreditorOrder, groupCode, t]);
+  }, [fixedDebitorCreditorOrder, groupCode, updatePersistedStatus]);
+
+  if (isUnsettledUsersLoading || isUpdatingStatus) {
+    return (
+      <div className={styles.spinner}>
+        <Spinner />
+      </div>
+    );
+  }
 
   return (
     <div>
-      {isLoading ? (
-        <div className={styles.spinner}>
-          <Spinner />
-        </div>
-      ) : (
-        <div>
-          {unsettledUsers?.length && groupCurrencyIsFetched ? (
-            <div className={styles.container}>
-              <RenderSettlementPaymentSuggestions
-                fixedDebitorCreditorOrder={fixedDebitorCreditorOrder}
-                positiveBalanceUsers={positiveBalanceUsers}
-                negativeBalanceUsers={negativeBalanceUsers}
-                groupCurrency={groupCurrency}
-                groupCode={groupCode}
-                persistedSettlements={persistedSettlements}
-              />
-            </div>
-          ) : (
-            <ExpensesSettled />
-          )}
-        </div>
-      )}
-      <ErrorDisplay error={error} />
+      <div>
+        {unsettledUsers?.length && groupCurrencyIsFetched ? (
+          <div className={styles.container}>
+            <RenderSettlementPaymentSuggestions
+              fixedDebitorCreditorOrder={fixedDebitorCreditorOrder}
+              positiveBalanceUsers={positiveBalanceUsers}
+              negativeBalanceUsers={negativeBalanceUsers}
+              groupCurrency={groupCurrency}
+              groupCode={groupCode}
+              persistedSettlements={persistedSettlements}
+            />
+          </div>
+        ) : (
+          <ExpensesSettled />
+        )}
+      </div>
+      <ErrorDisplay error={displayError} />
     </div>
   );
 };

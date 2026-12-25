@@ -30,7 +30,7 @@ const GroupMemberTotals = ({ groupMemberData, groupCurrency }) => {
               {t("groupmember-totals-payment-paid-for")}:
             </span>
             <span className={styles.value}>
-              {groupMemberData.totalExpensesPaidAmount.toFixed(2)}
+              {groupMemberData.expensesPaid.toFixed(2)}
               {groupCurrency}
             </span>
           </li>
@@ -40,7 +40,7 @@ const GroupMemberTotals = ({ groupMemberData, groupCurrency }) => {
               {t("groupmember-totals-payment-benefitted-from")}:
             </span>
             <span className={styles.value}>
-              {groupMemberData.totalExpenseBenefittedAmount.toFixed(2)}
+              {groupMemberData.expensesBenefitted.toFixed(2)}
               {groupCurrency}
             </span>
           </li>
@@ -58,7 +58,7 @@ const GroupMemberTotals = ({ groupMemberData, groupCurrency }) => {
               {t("groupmember-totals-payment-payments-made")}:
             </span>{" "}
             <span className={styles.value}>
-              {groupMemberData.totalPaymentsMadeAmount.toFixed(2)}
+              {groupMemberData.paymentsMade.toFixed(2)}
               {groupCurrency}
             </span>
           </li>
@@ -68,7 +68,7 @@ const GroupMemberTotals = ({ groupMemberData, groupCurrency }) => {
               {t("groupmember-totals-payment-payments-received")}:
             </span>
             <span className={styles.value}>
-              {groupMemberData.totalPaymentsReceivedAmount.toFixed(2)}
+              {groupMemberData.paymentsReceived.toFixed(2)}
               {groupCurrency}
             </span>
           </li>

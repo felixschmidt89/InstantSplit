@@ -1,20 +1,31 @@
-export const debugLog = (message = "debug", data) => {
-  const isDevelopment =
-    typeof process !== "undefined" && process.env.NODE_ENV === "development"
-      ? true
-      : typeof window !== "undefined" &&
-        (window.location?.hostname === "localhost" ||
-          window.location?.hostname === "127.0.0.1");
+import IS_DEVELOPMENT from "../../constants/system/environmentConstants.js";
+import LOG_LEVELS from "../../constants/system/loggerConstants.js";
 
-  if (isDevelopment) {
-    if (data !== undefined) {
-      if (data instanceof Error) {
-        console.error(message, data);
-      } else {
-        console.log(message, data);
-      }
-    } else {
-      console.log(message);
-    }
+const { INFO, WARN, LOG_ERROR, SUCCESS } = LOG_LEVELS;
+
+const debugLog = (message = "debug", data = null, level = INFO) => {
+  if (!IS_DEVELOPMENT) return;
+
+  const debugMessage = `[${level.toUpperCase()}]: ${message}`;
+
+  const isErrorState = level === LOG_ERROR || data instanceof Error;
+
+  if (isErrorState) {
+    console.error(debugMessage, data ?? "");
+    return;
   }
+
+  if (level === WARN) {
+    console.warn(debugMessage, data ?? "");
+    return;
+  }
+
+  if (level === SUCCESS) {
+    console.log(`✅ ${debugMessage}`, data ?? "");
+    return;
+  }
+
+  console.log(debugMessage, data ?? "");
 };
+
+export default debugLog;

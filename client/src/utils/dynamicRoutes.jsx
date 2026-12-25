@@ -1,4 +1,4 @@
-import { ROUTES } from "../constants/routesConstants";
+import { ROUTES } from "../constants/clientStaticRoutesConstants";
 import { createRoute, buildDynamicRoute } from "./routeBuilders";
 
 export const dynamicRoutes = {
@@ -9,7 +9,6 @@ export const dynamicRoutes = {
   },
 
   tutorial: createRoute(ROUTES.TUTORIAL, ["initialGroupName", "groupCode"]),
-  contact: createRoute(ROUTES.CONTACT, ["groupCode"]),
   leaveGroup: createRoute(ROUTES.LEAVE_GROUP, ["groupName", "groupCode"]),
   shareGroup: createRoute(ROUTES.SHARE_GROUP, [
     "initialGroupName",
@@ -27,10 +26,10 @@ export const dynamicRoutes = {
   },
 
   members: {
-    details: createRoute(ROUTES.MEMBERS.DETAILS, ["groupCode", "userId"]),
+    details: createRoute(ROUTES.MEMBERS.DETAILS, ["groupCode", "memberId"]),
     transactionHistory: createRoute(ROUTES.MEMBERS.TRANSACTION_HISTORY, [
       "groupCode",
-      "userId",
+      "memberId",
     ]),
   },
 };

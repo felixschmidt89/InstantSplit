@@ -1,31 +1,24 @@
-// React and Third-Party Libraries
-import React from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 
-//  Hooks
 import usePaymentUpdate from "../../hooks/usePaymentUpdate";
-import useDetermineUpdateTransactionPageOpeningSource from "../../hooks/useCheckUpdateTransactionPageHasBeenOpenedViaUserTransactionsHistoryOrGroupHistory";
+import useDetermineUpdateTransactionPageOpeningSource from "../../hooks/useUserOrigin";
 
-// Components
 import HelmetMetaTagsNetlify from "../../components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify";
 import Spinner from "../../components/Spinner/Spinner";
 import UpdatePayment from "../../components/Payments/UpdatePayment/UpdatePayment";
 import InAppNavigationBar from "../../components/InAppNavigation/InAppNavigationBar/InAppNavigationBar";
 
-// Styles
 import styles from "./UpdatePaymentPage.module.css";
 
 const UpdatePaymentPage = () => {
-  const { groupCode, paymentId } = useParams();
+  const { paymentId } = useParams();
   const { t } = useTranslation();
 
-  // Use custom hook to identify user's previous route to render appropriate InAppNavigation
   const { isChecked, openedViaGroupHistory, openedViaUserTransactionsHistory } =
     useDetermineUpdateTransactionPageOpeningSource();
 
-  // Use custom hook to manage payment update logic
-  const { isLoading, paymentInfo, groupMembers } = usePaymentUpdate(paymentId);
+  const { isLoading, paymentInfo } = usePaymentUpdate(paymentId);
 
   return (
     <main>
@@ -44,15 +37,12 @@ const UpdatePaymentPage = () => {
         <div className={styles.container}>
           <h1 className={styles.header}>{t("update-payment-page-header")} </h1>
           <div className={styles.innerContainer}>
-            <UpdatePayment
-              groupMembers={groupMembers}
-              groupCode={groupCode}
-              paymentDetails={paymentInfo}
-            />
+            <UpdatePayment paymentDetails={paymentInfo} />
           </div>
         </div>
       )}
     </main>
   );
 };
+
 export default UpdatePaymentPage;

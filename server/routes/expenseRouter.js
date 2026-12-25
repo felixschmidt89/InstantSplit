@@ -1,43 +1,39 @@
 import express from 'express';
-import { check } from 'express-validator';
-import {
-  createExpense,
-  listAllExpensesByGroupCode,
-  listAllExpenses,
-  deleteAllExpenses,
-  getExpenseInfo,
-  deleteExpense,
-  updateExpense,
-  getExpensesTotalByGroupCode,
-} from '../controllers/expenseController.js';
-import { expenseValidator } from '../validators/expenseValidator.js';
-import developmentOnlyMiddleware from '../middleware/developmentOnlyMiddleware.js';
+import createExpenseController from '../controllers/expense/createExpenseController.js';
+import getSingleExpenseController from '../controllers/expense/getSingleExpenseController.js';
+import updateExpenseController from '../controllers/expense/updateExpenseController.js';
+import deleteExpenseController from '../controllers/expense/deleteExpenseController.js';
+import getGroupExpensesController from '../controllers/expense/getGroupExpensesController.js';
+import getGroupExpensesTotalController from '../controllers/expense/getGroupExpensesTotalController.js';
+import resetSettlementsMiddleware from '../middleware/group/resetSettlementsMiddleware.js';
+import touchGroupLastActiveMiddleware from '../middleware/group/touchGroupLastActiveMiddleware.js';
+import API_ROUTES from '../../shared/constants/api/apiRouteConstants.js';
 
-const router = express.Router();
+const { EXPENSES, URL_PARAMS } = API_ROUTES;
+const { EXPENSE_ID } = URL_PARAMS;
 
-// Create an expense
-router.post('/', expenseValidator, createExpense);
+const expenseRouter = express.Router({ mergeParams: true });
 
-// Update an expense
-router.put('/:expenseId', expenseValidator, updateExpense);
+expenseRouter.use(touchGroupLastActiveMiddleware);
 
-// Get expense info by id
-router.get('/:expenseId', getExpenseInfo);
+expenseRouter.post('/', resetSettlementsMiddleware, createExpenseController);
 
-// Delete expense
-router.delete('/:expenseId', deleteExpense);
+expenseRouter.get(`/${EXPENSES.GROUP_LIST}`, getGroupExpensesController);
 
-// Get all expenses by GroupCode
-router.get('/byGroupCode/:groupCode', listAllExpensesByGroupCode);
+expenseRouter.get(`/${EXPENSES.GROUP_TOTAL}`, getGroupExpensesTotalController);
 
-// Get total expenses by GroupCode
-router.get('/totalExpenses/:groupCode', getExpensesTotalByGroupCode);
+expenseRouter.get(`/:${EXPENSE_ID}`, getSingleExpenseController);
 
-// ROUTES FOR DEVELOPMENT/DEBUGGING PURPOSES ONLY
-// List all expenses
-router.get('/debug/all', developmentOnlyMiddleware, listAllExpenses);
+expenseRouter.patch(
+  `/:${EXPENSE_ID}`,
+  resetSettlementsMiddleware,
+  updateExpenseController,
+);
 
-// Delete all expenses
-router.delete('/debug/all', developmentOnlyMiddleware, deleteAllExpenses);
+expenseRouter.delete(
+  `/:${EXPENSE_ID}`,
+  resetSettlementsMiddleware,
+  deleteExpenseController,
+);
 
-export default router;
+export default expenseRouter;

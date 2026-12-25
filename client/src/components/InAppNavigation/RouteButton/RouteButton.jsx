@@ -3,14 +3,12 @@ import { Button } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import HistoryIcon from "@mui/icons-material/History";
 
-// CODECHANGE: Use path aliases and atomic utilities
-import {
-  setPreviousRoute,
-  setNestedPreviousRoute,
-} from "@client-utils/localStorage";
-
 import styles from "./RouteButton.module.css";
-import { routeButtonStyles } from "@/constants/stylesConstants";
+import setNestedPreviousRouteInLocalStorage from "../../../utils/localStorage/setNestedPreviousRouteInLocalStorage.js";
+import setPreviousRouteInLocalStorage from "../../../utils/localStorage/setPreviousRouteInLocalStorage.js";
+import STYLES from "../../../constants/stylesConstants";
+
+const { routeButtonStyles } = STYLES;
 
 const iconMap = {
   edit: EditIcon,
@@ -29,15 +27,16 @@ const RouteButton = ({
 
   const handleClick = () => {
     if (shouldSetPrevious) {
-      setPreviousRoute(pathname);
+      setPreviousRouteInLocalStorage(pathname);
     } else if (shouldSetNested) {
-      setNestedPreviousRoute(pathname);
+      setNestedPreviousRouteInLocalStorage(pathname);
     }
 
-    navigate(`/${route}`);
+    navigate(route);
   };
 
-  const IconComponent = endIcon ? iconMap[endIcon] : null;
+  const SelectedIcon = iconMap[endIcon];
+  const renderEndIcon = endIcon && SelectedIcon ? <SelectedIcon /> : null;
 
   return (
     <div className={styles.container}>
@@ -46,7 +45,7 @@ const RouteButton = ({
         sx={routeButtonStyles}
         color='primary'
         variant='outlined'
-        endIcon={IconComponent ? <IconComponent /> : null}>
+        endIcon={renderEndIcon}>
         {buttonText}
       </Button>
     </div>

@@ -1,95 +1,62 @@
 import { useState, useEffect, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import axios from "axios";
+import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-import { devLog, handleApiErrors } from "@client-utils/errorUtils";
-import { plusFormSubmitButtonStyles } from "@client-constants/stylesConstants";
-import { replaceSlashesWithDashes } from "@client-utils/replaceSlashesWithDashes";
-import { ROUTES } from "@client-constants/routesConstants";
-
-import useErrorModalVisibility from "@hooks/useErrorModalVisibility";
-
-import FormSubmitButton from "@components/FormSubmitButton/FormSubmitButton";
-import ErrorModal from "@components/ErrorModal/ErrorModal";
-
+import STYLES from "../../../constants/stylesConstants.jsx";
+import FormSubmitButton from "../../FormSubmitButton/FormSubmitButton.jsx";
 import styles from "./CreateGroupForm.module.css";
-import {
-  setActiveGroupCode,
-  setPreviousRoute,
-  storeGroupCode,
-} from "@client-utils/localStorage";
+import replaceSlashesWithDashes from "../../../../../shared/utils/strings/replaceSlashesWithDashes.js";
+import useCreateGroup from "../../../hooks/groups/useCreateGroup.jsx";
 
-import { API_URL } from "@client-constants/apiConstants";
+const { plusFormSubmitButtonStyles } = STYLES;
 
-const CreateGroupForm = ({ isExistingUser = false }) => {
-  const navigate = useNavigate();
+const CreateGroupForm = ({ autoFocus = true }) => {
+  const { pathname } = useLocation();
   const { t } = useTranslation();
   const inputRef = useRef(null);
-  const pathname = useLocation();
-  const { isErrorModalVisible, displayErrorModal, handleCloseErrorModal } =
-    useErrorModalVisibility();
 
-  const [groupName, setGroupName] = useState("");
-  const [error, setError] = useState(null);
+  const { handleCreate, isLoading } = useCreateGroup();
+  const [name, setName] = useState("");
 
-  const handleFormSubmit = async (e) => {
-    e.preventDefault();
-    setError(null);
+  const isNameProvided = Boolean(name.trim().length);
 
-    try {
-      const response = await axios.post(`${API_URL}/groups`, {
-        groupName,
-      });
-
-      devLog("Group created:", response);
-      const { groupCode } = response.data.group;
-
-      storeGroupCode(groupCode);
-      setActiveGroupCode(groupCode);
-      setPreviousRoute(pathname);
-      navigate(ROUTES.MEMBERS.CREATE);
-    } catch (error) {
-      if (error.response) {
-        handleApiErrors(error, setError, "groups", displayErrorModal, t);
-      } else {
-        setError(t("generic-error-message"));
-        devLog("Error creating group.", error);
-        displayErrorModal();
-      }
-    }
+  const onNameChange = (event) => {
+    setName(replaceSlashesWithDashes(event.target.value));
   };
 
-  const handleInputChange = (e) => {
-    setGroupName(replaceSlashesWithDashes(e.target.value));
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    if (!isNameProvided || isLoading) return;
+
+    await handleCreate(name, pathname);
   };
 
   useEffect(() => {
-    if (!isExistingUser) {
+    if (autoFocus) {
       inputRef.current?.focus();
     }
-  }, [isExistingUser]);
+  }, [autoFocus]);
 
   return (
-    <form onSubmit={handleFormSubmit} className={styles.container}>
+    <form onSubmit={handleSubmit} className={styles.container}>
       <h2>{t("create-group-header")}</h2>
 
       <input
         className={styles.inputField}
         type='text'
-        value={groupName}
-        onChange={handleInputChange}
+        value={name}
+        onChange={onNameChange}
         placeholder={t("create-group-group-name-placeholder")}
         ref={inputRef}
+        disabled={isLoading}
       />
 
-      {/* TODO: Re-enable FriendlyCaptcha validation & ensure it's working on test deploy too */}
-      <FormSubmitButton {...plusFormSubmitButtonStyles} />
-
-      <ErrorModal
-        error={error}
-        onClose={handleCloseErrorModal}
-        isVisible={isErrorModalVisible}
+      {/* TODO: Styles dont work */}
+      <FormSubmitButton
+        {...plusFormSubmitButtonStyles}
+        disabled={!isNameProvided || isLoading}
+        isLoading={isLoading}
       />
     </form>
   );

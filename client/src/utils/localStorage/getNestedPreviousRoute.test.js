@@ -1,11 +1,12 @@
-import { MOCK_LOCALSTORAGE_VALUES } from "@shared-constants/testConstants";
-import { LOCAL_STORAGE_KEYS } from "@client-constants/localStorageConstants";
-import { getNestedPreviousRoute } from "./getNestedPreviousRoute";
-import { getLocalStorageKey } from "./getLocalStorageKey";
+import LOCAL_STORAGE_KEYS from "../../constants/localStorageConstants.js";
 
-jest.mock("./getLocalStorageKey");
+import { MOCK_LOCALSTORAGE_VALUES } from "../../../../shared/constants/test/testConstants.js";
+import getLocalStorageKey from "./getLocalStorageKey.js";
+import getNestedPreviousRouteFromLocalStorage from "./getNestedPreviousRouteFromLocalStorage.js";
 
-describe("getNestedPreviousRoute", () => {
+jest.mock("./getLocalStorageKey.js");
+
+describe("getNestedPreviousRouteFromLocalStorage", () => {
   const mockKey = LOCAL_STORAGE_KEYS.NESTED_PREVIOUS_ROUTE;
 
   beforeEach(() => {
@@ -13,7 +14,7 @@ describe("getNestedPreviousRoute", () => {
   });
 
   it("should call getLocalStorageKey with the correct NESTED_PREVIOUS_ROUTE key", () => {
-    getNestedPreviousRoute();
+    getNestedPreviousRouteFromLocalStorage();
 
     expect(getLocalStorageKey).toHaveBeenCalledWith(mockKey);
   });
@@ -23,7 +24,7 @@ describe("getNestedPreviousRoute", () => {
       MOCK_LOCALSTORAGE_VALUES.NESTED_PREVIOUS_ROUTE,
     );
 
-    const result = getNestedPreviousRoute();
+    const result = getNestedPreviousRouteFromLocalStorage();
 
     expect(result).toBe(MOCK_LOCALSTORAGE_VALUES.NESTED_PREVIOUS_ROUTE);
   });
@@ -31,7 +32,7 @@ describe("getNestedPreviousRoute", () => {
   it("should return null if no nested route is stored", () => {
     getLocalStorageKey.mockReturnValue(null);
 
-    const result = getNestedPreviousRoute();
+    const result = getNestedPreviousRouteFromLocalStorage();
 
     expect(result).toBeNull();
   });

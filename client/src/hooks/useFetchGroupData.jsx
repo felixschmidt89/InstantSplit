@@ -1,54 +1,51 @@
-// React and Third-Party Libraries
-import { useState, useEffect } from "react";
-import axios from "axios";
-import { StatusCodes } from "http-status-codes";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
-// Constants and Utils
-import { devLog } from "../utils/errorUtils";
-import { API_URL } from "@client-constants/apiConstants";
+import fetchGroupData from "../api/groups/fetchGroupData.js";
+import { useGlobalError } from "../context/ErrorContext.jsx";
+import debugLog from "../../../shared/utils/debug/debugLog.js";
+import LOG_LEVELS from "../../../shared/constants/system/loggerConstants.js";
+import useApi from "./api/useApi.jsx";
+import COMMON_CONSTANTS from "../../../shared/constants/models/commonConstants.js";
 
-/**
- * Custom hook for fetching group data.
- *
- * @param {string} groupCode - The groupCode of the group to fetch data for
- * @returns {Object} - An object containing group information and potential error.
- * @property {Object|null} groupData - The fetched group data
- *  @property {boolean} isFetched - Indicates whether the group data has been successfully fetched.
- * @property {Error|null} error - The error object if an error occurred
- *
- */
+const { INFO, LOG_ERROR } = LOG_LEVELS;
+const { COMMON_FIELDS } = COMMON_CONSTANTS;
+
+// TODO: Delete, useApi instead
 const useFetchGroupData = (groupCode) => {
   const { t } = useTranslation();
-  const [groupData, setGroupData] = useState(null);
-  const [isFetched, setIsFetched] = useState(false);
-  const [error, setError] = useState(null);
+  const { showError } = useGlobalError();
+
+  const { data, isFetched, isLoading, error, execute } = useApi(fetchGroupData);
 
   useEffect(() => {
-    const fetchGroupData = async () => {
-      try {
-        const response = await axios.get(`${API_URL}/groups/${groupCode}`);
-        const fetchedGroupData = response.data;
+    if (groupCode && !isFetched) {
+      execute({ [COMMON_FIELDS.GROUP_CODE]: groupCode })
+        .then((result) => {
+          if (!result) {
+            debugLog("No group found for groupCode:", { groupCode }, INFO);
+          } else {
+            debugLog("Group data fetched:", { result }, INFO);
+          }
+        })
+        .catch((requestError) => {
+          debugLog(
+            "Error fetching group data:",
+            { error: requestError.message, groupCode },
+            LOG_ERROR,
+          );
 
-        if (response.status === StatusCodes.NO_CONTENT) {
-          devLog("No group found for groupCode:", groupCode);
-          setIsFetched(true);
-          return;
-        }
+          showError(t("generic-error-message"));
+        });
+    }
+  }, [groupCode, isFetched, execute, showError, t]);
 
-        devLog("GroupData fetched:", response);
-        setGroupData(fetchedGroupData);
-        setIsFetched(true);
-      } catch (error) {
-        devLog("Error fetching group data:", error);
-        setError(t("generic-error-message"));
-      }
-    };
-
-    fetchGroupData();
-  }, [groupCode]);
-
-  return { groupData, isFetched, error };
+  return {
+    groupData: data,
+    isFetched,
+    isLoading,
+    error: error ? t("generic-error-message") : null,
+  };
 };
 
 export default useFetchGroupData;

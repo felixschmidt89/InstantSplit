@@ -1,24 +1,38 @@
 import { Schema, model } from 'mongoose';
+import SETTLEMENT from '../../shared/constants/models/settlementConstants.js';
+import COMMON from '../../shared/constants/models/commonConstants.js';
+
+const { SETTLEMENT_FIELDS, SETTLEMENT_TYPE } = SETTLEMENT;
+const { COMMON_MODEL_NAMES, COMMON_FIELDS, COMMON_LIMITS } = COMMON;
 
 const settlementSchema = new Schema(
   {
-    from: {
+    [COMMON_FIELDS.TRANSACTION_TYPE]: {
       type: String,
-      required: [true, 'Missing debtor username'],
+      default: SETTLEMENT_TYPE,
+      immutable: true,
     },
-    to: {
-      type: String,
-      required: [true, 'Missing creditor username'],
+    [SETTLEMENT_FIELDS.DEBTOR]: {
+      type: Schema.Types.ObjectId,
+      ref: COMMON_MODEL_NAMES.MEMBER,
+      required: true,
     },
-    amount: {
+    [SETTLEMENT_FIELDS.CREDITOR]: {
+      type: Schema.Types.ObjectId,
+      ref: COMMON_MODEL_NAMES.MEMBER,
+      required: true,
+    },
+    [SETTLEMENT_FIELDS.AMOUNT]: {
       type: Number,
-      required: [true, 'Missing settlement amount'],
-      min: [0.01, 'The settlement amount must be at least 0.01'],
-      max: [99999.99, 'The settlement amount may not exceed 99999.99'],
+      required: true,
+      min: [COMMON_LIMITS.TRANSACTION_AMOUNT_MIN],
     },
-    groupCode: {
+    [COMMON_FIELDS.GROUP_CODE]: {
       type: String,
-      required: [true, 'Missing groupCode'],
+      required: true,
+      trim: true,
+      index: true,
+      immutable: true,
     },
   },
   {
@@ -26,6 +40,4 @@ const settlementSchema = new Schema(
   },
 );
 
-const Settlement = model('Settlement', settlementSchema);
-
-export default Settlement;
+export default model(COMMON_MODEL_NAMES.SETTLEMENT, settlementSchema);

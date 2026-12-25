@@ -1,65 +1,93 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import { useEffect, useState } from "react";
 import { Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
-
-import { buttonStyles } from "@client-constants/stylesConstants";
-import { devLog, handleApiErrors } from "@client-utils/errorUtils";
-import { changeFixedDebitorCreditorOrderSetting } from "@client-utils/settlementUtils";
-import { ROUTES } from "@client-constants/routesConstants";
-
-import useErrorModalVisibility from "@hooks/useErrorModalVisibility";
-
-import ExpenseBeneficiariesInput from "@components/Expenses/ExpenseBeneficiariesInput/ExpenseBeneficiariesInput";
-import ExpenseAmountInput from "@components/Expenses/ExpenseAmountInput/ExpenseAmountInput";
-import ExpenseDescriptionInput from "@components/Expenses/ExpenseDescriptionInput/ExpenseDescriptionInput";
-import ExpensePayerSelect from "@components/Expenses/ExpensePayerSelect/ExpensePayerSelect";
-import ErrorModal from "@components/ErrorModal/ErrorModal";
+import { useNavigate } from "react-router-dom";
 
 import styles from "./CreateExpense.module.css";
+import { useGlobalError } from "../../../context/ErrorContext.jsx";
+import LOG_LEVELS from "../../../../../shared/constants/system/loggerConstants.js";
+import debugLog from "../../../../../shared/utils/debug/debugLog.js";
 
-import { API_URL } from "@client-constants/apiConstants";
+import EXPENSE_CONSTANTS from "../../../../../shared/constants/models/expenseConstants.js";
+import NAV_LINKS from "../../../constants/clientRouteLinks.js";
+import STYLES_OBJECT from "../../../constants/stylesConstants.jsx";
+import { useGroupContext } from "../../../context/GroupContext";
 
-const CreateExpense = ({ groupMembers, groupCode }) => {
+import createExpense from "../../../api/expenses/createExpense.js";
+
+import ExpenseDescriptionInput from "../ExpenseDescriptionInput/ExpenseDescriptionInput.jsx";
+import ExpenseAmountInput from "../ExpenseAmountInput/ExpenseAmountInput.jsx";
+import ExpensePayerSelect from "../ExpensePayerSelect/ExpensePayerSelect.jsx";
+import ExpenseBeneficiariesInput from "../ExpenseBeneficiariesInput/ExpenseBeneficiariesInput.jsx";
+
+const { LOG_ERROR } = LOG_LEVELS;
+const { EXPENSE_FIELDS } = EXPENSE_CONSTANTS;
+const { STATIC: TO } = NAV_LINKS;
+const { INSTANT_SPLIT } = TO;
+const buttonStyles = STYLES_OBJECT;
+
+const CreateExpense = ({ groupCode }) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { isErrorModalVisible, displayErrorModal, handleCloseErrorModal } =
-    useErrorModalVisibility();
+  const { showError } = useGlobalError();
+
+  const { groupMembers } = useGroupContext();
 
   const [expenseDescription, setExpenseDescription] = useState("");
   const [expenseAmount, setExpenseAmount] = useState("");
-  const [expensePayerName, setExpensePayerName] = useState("");
-  const [selectedBeneficiaries, setSelectedBeneficiaries] = useState([
-    ...groupMembers,
-  ]);
-  const [error, setError] = useState(null);
+  const [expensePayer, setExpensePayer] = useState(null);
+  const [selectedBeneficiaries, setSelectedBeneficiaries] = useState([]);
 
-  const handleFormSubmit = async (e) => {
-    e.preventDefault();
-    setError(null);
+  useEffect(() => {
+    const hasMembers = groupMembers && groupMembers.length > 0;
+    if (hasMembers) {
+      setSelectedBeneficiaries(groupMembers);
+    }
+  }, [groupMembers]);
+
+  const handleFormSubmit = async (event) => {
+    event.preventDefault();
+
+    const isPayerMissing = !expensePayer || !expensePayer._id;
+    const isBeneficiaryMissing = selectedBeneficiaries.length === 0;
+
+    if (isPayerMissing) {
+      showError(t("expenses-router-bad-request-error-missing-expense-payer"));
+      return;
+    }
+
+    if (isBeneficiaryMissing) {
+      showError(
+        t(
+          "expenses-router-bad-request-error-at-least-1-expense-beneficiary-is-required",
+        ),
+      );
+      return;
+    }
 
     try {
-      const response = await axios.post(`${API_URL}/expenses`, {
-        expenseDescription,
-        expenseAmount,
+      const payload = {
         groupCode,
-        expensePayerName,
-        expenseBeneficiariesNames: selectedBeneficiaries,
-      });
+        [EXPENSE_FIELDS.DESCRIPTION]: expenseDescription,
+        [EXPENSE_FIELDS.AMOUNT]: parseFloat(expenseAmount),
+        [EXPENSE_FIELDS.PAYER]: expensePayer._id,
+        [EXPENSE_FIELDS.BENEFICIARIES]: selectedBeneficiaries.map(
+          (beneficiary) => beneficiary._id,
+        ),
+      };
 
-      changeFixedDebitorCreditorOrderSetting(groupCode, false);
-      devLog("Expense created:", response);
+      await createExpense(payload);
 
-      navigate(ROUTES.INSTANT_SPLIT);
-    } catch (error) {
-      if (error?.response) {
-        handleApiErrors(error, setError, "expenses", displayErrorModal, t);
-      } else {
-        setError(t("generic-error-message"));
-        devLog("Error creating expense:", error);
-        displayErrorModal();
-      }
+      navigate(INSTANT_SPLIT);
+    } catch (apiError) {
+      debugLog(
+        "Error creating expense",
+        { error: apiError.message },
+        LOG_ERROR,
+      );
+
+      const apiErrorMessage = apiError?.response?.data?.message;
+      showError(apiErrorMessage || t("generic-error-message"));
     }
   };
 
@@ -77,27 +105,21 @@ const CreateExpense = ({ groupMembers, groupCode }) => {
         />
 
         <ExpensePayerSelect
-          expensePayerName={expensePayerName}
-          onPayerChange={setExpensePayerName}
+          expensePayer={expensePayer}
+          onPayerChange={setExpensePayer}
           groupMembers={groupMembers}
         />
 
         <ExpenseBeneficiariesInput
-          selectedBeneficiaries={selectedBeneficiaries}
+          expenseBeneficiaries={selectedBeneficiaries}
+          setExpenseBeneficiaries={setSelectedBeneficiaries}
           groupMembers={groupMembers}
-          onSelectedBeneficiariesChange={setSelectedBeneficiaries}
         />
 
         <Button style={buttonStyles} variant='contained' type='submit'>
           {t("create-expense-add-expense-button-text")}
         </Button>
       </form>
-
-      <ErrorModal
-        error={error}
-        onClose={handleCloseErrorModal}
-        isVisible={isErrorModalVisible}
-      />
     </div>
   );
 };

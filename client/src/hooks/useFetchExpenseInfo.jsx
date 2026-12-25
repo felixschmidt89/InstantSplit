@@ -1,45 +1,57 @@
-// React and Third-Party Libraries
 import { useState, useEffect } from "react";
-import axios from "axios";
 import { useTranslation } from "react-i18next";
+import { useGroupContext } from "../context/GroupContext.jsx";
 
-// Constants and Utils
-import { devLog } from "../utils/errorUtils";
+import COMMON_CONSTANTS from "../../../shared/constants/models/commonConstants.js";
+import fetchExpense from "../api/expenses/fetchExpense";
+import LOG_LEVELS from "../../../shared/constants/system/loggerConstants.js";
 
-import { API_URL } from "@client-constants/apiConstants";
+import debugLog from "../../../shared/utils/debug/debugLog.js";
 
-/**
- * Custom hook for fetching expense information.
- *
- * @param {string} expenseId - The ID of the expense to fetch.
- * @returns {Object} An object containing expense information and potential error.
- * @property {Object|null} expenseInfo - The fetched expense information.
- * @property {boolean} isFetched - Indicates whether the expense info has been successfully fetched. 
-* @property {Error|null} error - The error object if an error occurred
+const { INFO, LOG_ERROR } = LOG_LEVELS;
 
- */
+const { COMMON_FIELDS } = COMMON_CONSTANTS;
+
+// TODO: Use useApi instead
 const useFetchExpenseInfo = (expenseId) => {
   const { t } = useTranslation();
+  const { activeGroupCode: groupCode } = useGroupContext();
   const [expenseInfo, setExpenseInfo] = useState(null);
   const [isFetched, setIsFetched] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const fetchExpenseInfo = async () => {
+    const getExpense = async () => {
       try {
-        const response = await axios.get(`${API_URL}/expenses/${expenseId}`);
-        const expenseData = response.data.expense;
-        devLog("Expense info fetched:", response);
-        setExpenseInfo(expenseData);
+        const { expense } = await fetchExpense({
+          [COMMON_FIELDS.ID]: expenseId,
+          [COMMON_FIELDS.GROUP_CODE]: groupCode,
+        });
+
+        if (!expense) {
+          debugLog("No expense found for expenseId:", { expenseId }, INFO);
+          setIsFetched(true);
+          return;
+        }
+
+        debugLog("Expense info fetched:", { expense }, INFO);
+        setExpenseInfo(expense);
         setIsFetched(true);
       } catch (error) {
-        devLog("Error fetching expense info:", error);
+        debugLog(
+          "Error fetching expense info:",
+          { error: error.message, expenseId },
+          LOG_ERROR,
+        );
         setError(t("generic-error-message"));
+        setIsFetched(true);
       }
     };
 
-    fetchExpenseInfo();
-  }, [expenseId]);
+    if (expenseId) {
+      getExpense();
+    }
+  }, [expenseId, groupCode, t]);
 
   return { expenseInfo, isFetched, error };
 };

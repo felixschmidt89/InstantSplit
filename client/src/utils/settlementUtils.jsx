@@ -1,18 +1,8 @@
-// Constants and Utils
 import axios from "axios";
-import { BALANCE_THRESHOLD } from "../constants/dataConstants";
-import { devLog } from "./errorUtils";
+import debugLog from "../../../shared/utils/debug/debugLog.js";
+import API_URL from "../constants/apiConstants";
+import SYSTEM from "../../../shared/constants/system/systemConstants.js";
 
-import { API_URL } from "@client-constants/apiConstants";
-/**
- * Calculates suggested settlement payments between users with positive and negative balances.
- * Iteratively identifies user pairs, determines the maximum settlement amount, and records settlement payment suggestions in an array.
- * Continues the process until either positive or negative balance users are exhausted, providing an array of settlement payment suggestions.
- *
- * @param {Array} positiveBalanceUsers - An array of users with positive balances.
- * @param {Array} negativeBalanceUsers - An array of users with negative balances.
- * @returns {Array} - An array of settlement payment suggestions.
- */
 export const calculateSuggestedSettlementPayments = (
   positiveBalanceUsers,
   negativeBalanceUsers,
@@ -64,7 +54,7 @@ export const calculateSuggestedSettlementPayments = (
   // Sort suggestedSettlementPayments by debtors alphabetically
   suggestedSettlementPayments.sort((a, b) => a.from.localeCompare(b.from));
 
-  devLog(
+  debugLog(
     "Suggested settlement payments calculated:",
     suggestedSettlementPayments,
   );
@@ -98,7 +88,7 @@ export const calculateAndAddUserBalance = (user) => {
  */
 export const filterUnsettledUsers = (userDetails) => {
   return userDetails.filter(
-    (user) => Math.abs(user.userBalanceCalculated) > BALANCE_THRESHOLD,
+    (user) => Math.abs(user.userBalanceCalculated) > SYSTEM.BALANCE_THRESHOLD,
   );
 };
 
@@ -127,49 +117,13 @@ export const groupUsersPerPositiveOrNegativeUserBalance = (unsettledUsers) => {
     }))
     .sort((a, b) => a.userBalanceCalculated - b.userBalanceCalculated);
 
-  devLog("Users with positive balance calculated:", positiveBalanceUsers);
-  devLog("Users with negative balance calculated:", negativeBalanceUsers);
+  debugLog("Users with positive balance calculated:", positiveBalanceUsers);
+  debugLog("Users with negative balance calculated:", negativeBalanceUsers);
 
   return {
     positiveBalanceUsers,
     negativeBalanceUsers,
   };
-};
-
-/**
- * Updates the fixedDebitorCreditorOrder setting for a group
- * @param {string} groupCode - The groupCode of the group
- * @param {boolean} fixedDebitorCreditorOrder - The new fixedDebitorCreditorOrder value
- * @returns {Promise<Object>} - Promise resolving to { success, error, data }
- */
-export const changeFixedDebitorCreditorOrderSetting = async (
-  groupCode,
-  fixedDebitorCreditorOrder,
-) => {
-  try {
-    const response = await axios.patch(
-      `${API_URL}/groups/fixedDebitorCreditorOrder/${groupCode}`,
-      {
-        groupCode,
-        fixedDebitorCreditorOrder,
-      },
-    );
-    devLog("fixedDebitorCreditorOrder updated:", response);
-    return {
-      success: true,
-      error: null,
-      data: response.data,
-    };
-  } catch (error) {
-    devLog("Error updating fixedDebitorCreditorOrder:", error);
-    return {
-      success: false,
-      error:
-        error.response?.data?.message ||
-        "Failed to update fixedDebitorCreditorOrder setting",
-      data: null,
-    };
-  }
 };
 
 /**
@@ -182,14 +136,14 @@ export const getGroupHasPersistedDebitorCreditorOrder = async (groupCode) => {
     const response = await axios.get(
       `${API_URL}/groups/has-persisted-order/${groupCode}`,
     );
-    devLog("groupHasPersistedDebitorCreditorOrder status fetched:", response);
+    debugLog("groupHasPersistedDebitorCreditorOrder status fetched:", response);
     return {
       success: true,
       error: null,
       data: response.data,
     };
   } catch (error) {
-    devLog(
+    debugLog(
       "Error fetching groupHasPersistedDebitorCreditorOrder status:",
       error,
     );
@@ -198,37 +152,6 @@ export const getGroupHasPersistedDebitorCreditorOrder = async (groupCode) => {
       error:
         error.response?.data?.message ||
         "Failed to fetch groupHasPersistedDebitorCreditorOrder status",
-      data: null,
-    };
-  }
-};
-
-/**
- * Deletes all settlements for a group by groupCode.
- * @param {string} groupCode - The groupCode of the group.
- * @returns {Promise<Object>} - Promise resolving to { success, error, data }
- */
-export const deleteAllSettlementsForGroup = async (groupCode) => {
-  try {
-    if (!groupCode) {
-      throw new Error("Group code is required");
-    }
-
-    const response = await axios.delete(`${API_URL}/settlements/${groupCode}`);
-    devLog(`All settlements for group ${groupCode} deleted:`, response.data);
-
-    return {
-      success: true,
-      error: null,
-      data: response.data,
-    };
-  } catch (error) {
-    devLog(`Error deleting all settlements for group ${groupCode}:`, error);
-    return {
-      success: false,
-      error:
-        error.response?.data?.message ||
-        `Failed to delete settlements for group ${groupCode}`,
       data: null,
     };
   }
