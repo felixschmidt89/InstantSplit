@@ -23,7 +23,8 @@ const deleteExpenseService = async (expenseId) => {
     INFO,
   );
 
-  const expense = await Expense.findById(expenseId).lean();
+  // Finding and deleting in one call keeps a double click from adjusting the totals twice.
+  const expense = await Expense.findByIdAndDelete(expenseId).lean();
 
   if (!expense) {
     throw new ApiError(NOT_FOUND, EXPENSE_ERRORS.NOT_FOUND);
@@ -38,7 +39,6 @@ const deleteExpenseService = async (expenseId) => {
   } = expense;
 
   await Promise.all([
-    Expense.deleteOne({ [COMMON_FIELDS.ID]: expenseId }),
     Member.updateOne(
       { [COMMON_FIELDS.ID]: payerId },
       { $inc: { [MEMBER_FIELDS.EXPENSES_PAID]: -amount } },

@@ -7,9 +7,10 @@ const { RESOURCE_IDS } = RESOURCE;
 
 const deleteMemberController = async (req, res, next) => {
   try {
+    const { groupCode } = req.context;
     const { [RESOURCE_IDS.MEMBER_ID]: memberId } = req.params;
 
-    await deleteMemberService(memberId);
+    await deleteMemberService(memberId, groupCode);
 
     return res.status(NO_CONTENT).send();
   } catch (error) {
