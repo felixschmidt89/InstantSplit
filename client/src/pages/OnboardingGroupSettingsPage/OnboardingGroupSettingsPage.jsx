@@ -50,7 +50,7 @@ const OnboardingGroupSettingsPage = () => {
 
             <ChangeDataPurgeSetting
               groupCode={activeGroupCode}
-              inactiveDataPurge={groupData.group.inactiveDataPurge}
+              dataPurgeEnabled={groupData.group.dataPurgeEnabled}
             />
 
             <GroupCodeSecurity groupCode={activeGroupCode} />
