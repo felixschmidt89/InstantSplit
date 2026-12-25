@@ -17,7 +17,7 @@ function useValidateGroupExistence(groupCode, validationType = "continuous") {
       setIsValidated(false);
 
       try {
-        const { exists } = await validateGroupCode(groupCode, validationType);
+        const { exists } = await validateGroupCode({ groupCode });
 
         if (exists) {
           setGroupExists(true);

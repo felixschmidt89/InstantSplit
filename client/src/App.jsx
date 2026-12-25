@@ -97,6 +97,7 @@ const App = () => {
                 <Route path={JOIN_GROUP_DE} element={<JoinGroupDEPage />} />
                 <Route path={JOIN_GROUP_EN} element={<JoinGroupENPage />} />
                 <Route path={TUTORIAL} element={<TutorialPage />} />
+                <Route path={LEAVE_GROUP} element={<LeaveGroupPage />} />
 
                 <Route element={<GroupContextWrapper />}>
                   <Route
@@ -123,7 +124,6 @@ const App = () => {
                     path={EXPENSE_DETAILS}
                     element={<ExpenseDetailsPage />}
                   />
-                  <Route path={LEAVE_GROUP} element={<LeaveGroupPage />} />
                   <Route
                     path={SHARE_GROUP}
                     element={<ShareGroupInvitationPage />}

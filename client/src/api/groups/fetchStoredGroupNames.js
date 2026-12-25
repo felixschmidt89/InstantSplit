@@ -12,11 +12,9 @@ const fetchStoredGroupNames = async (groupCodesArray) => {
   try {
     const groupCodesString = groupCodesArray.join(",");
 
-    const { data } = await apiClient.get(`/${BASE}/${STORED_GROUP_NAMES}`, {
+    return await apiClient.get(`/${BASE}/${STORED_GROUP_NAMES}`, {
       params: { storedGroupCodes: groupCodesString },
     });
-
-    return data;
   } catch (error) {
     debugLog(
       "Error fetching stored group names",

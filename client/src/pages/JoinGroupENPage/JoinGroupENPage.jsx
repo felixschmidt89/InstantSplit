@@ -19,8 +19,8 @@ import styles from "./JoinGroupENPage.module.css";
  */
 const JoinGroupENPage = () => {
   const { groupCode } = useParams();
-  const { groupData, isFetched } = useFetchGroupData(groupCode);
-  const groupName = groupData?.group?.groupName || "";
+  const { groupData } = useFetchGroupData(groupCode);
+  const groupName = groupData?.group?.name || "";
   return (
     <main>
       <HelmetMetaTagsNetlify
@@ -29,7 +29,7 @@ const JoinGroupENPage = () => {
       />
       <div className={styles.container}>
         <InAppNavigationBar logoOnly={true} />
-        {isFetched && (
+        {groupData?.group && (
           <JoinGroupViaInvitation groupCode={groupCode} groupName={groupName} />
         )}
       </div>

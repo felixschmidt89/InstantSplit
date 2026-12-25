@@ -13,7 +13,8 @@ const ONBOARDING_CREATE_GROUP = "/onboarding-create-group";
 const CREATE_MEMBERS = "/create-members";
 const MEMBER_DETAILS = "/member-details";
 const MEMBER_TRANSACTION_HISTORY = "/member-history";
-const JOIN_GROUP = "/join-group";
+const JOIN_GROUP_DE = "/join-instantsplit-group";
+const JOIN_GROUP_EN = "/join-en-instantsplit-group";
 const EXPENSE_DETAILS = "/expense-details";
 const PAYMENT_DETAILS = "/payment-details";
 const UPDATE_EXPENSE = "/update-expense";
@@ -37,7 +38,8 @@ const CLIENT_STATIC_ROUTES = {
   CREATE_MEMBERS,
   MEMBER_DETAILS,
   MEMBER_TRANSACTION_HISTORY,
-  JOIN_GROUP,
+  JOIN_GROUP_DE,
+  JOIN_GROUP_EN,
   EXPENSE_DETAILS,
   PAYMENT_DETAILS,
   UPDATE_EXPENSE,

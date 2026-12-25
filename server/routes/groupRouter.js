@@ -38,6 +38,15 @@ groupRouter.get(
 
 groupRouter.use(extractGroupCodeMiddleware);
 groupRouter.use(validateGroupCodeMiddleware);
+
+// Stays above touchGroupLastActiveMiddleware: checking a code must not delay the purge of an unused group.
+groupRouter.get(
+  `/${GROUPS.CHECK_GROUP_CODE}`,
+  laxLimiter,
+  laxLimitRequestsPerIpMiddleware,
+  checkGroupCodeController,
+);
+
 groupRouter.use(touchGroupLastActiveMiddleware);
 
 groupRouter.get('/', getGroupInfoController);
@@ -60,13 +69,6 @@ groupRouter.get(
 groupRouter.patch(
   `/${GROUPS.SETTLEMENTS_CALCULATED}`,
   changeSettlementsCalculatedController,
-);
-
-groupRouter.get(
-  `/${GROUPS.CHECK_GROUP_CODE}`,
-  laxLimiter,
-  laxLimitRequestsPerIpMiddleware,
-  checkGroupCodeController,
 );
 
 export default groupRouter;

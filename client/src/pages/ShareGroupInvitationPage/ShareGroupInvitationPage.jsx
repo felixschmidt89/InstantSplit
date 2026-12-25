@@ -11,8 +11,13 @@ import HelmetMetaTagsNetlify from "../../components/HelmetMetaTagsNetlify/Helmet
 import InAppNavigationBar from "../../components/InAppNavigation/InAppNavigationBar/InAppNavigationBar";
 import ShareGroupInvitation from "../../components/ShareGroupInvitation/ShareGroupInvitation/ShareGroupInvitation";
 
+// Constants
+import NAV_LINKS from "../../constants/clientRouteLinks.js";
+
 // Styles
 import styles from "./ShareGroupInvitationPage.module.css";
+
+const { GROUP } = NAV_LINKS;
 
 // BASE URL
 const baseUrl = import.meta.env.VITE_REACT_APP_BASE_URL;
@@ -23,22 +28,19 @@ const ShareGroupInvitationPage = () => {
   const { groupData, isFetched } = useFetchGroupData(groupCode);
 
   // Making sure that page is not rendered prior to successful data fetching while also not breaking the design
-  if (!isFetched) {
+  if (!groupData?.group) {
     return <main></main>;
   }
 
-  // Force URL-encoded initial groupName
-  const urlEncodedGroupName = encodeURIComponent(
-    groupData.group.initialGroupName,
-  );
-  const invitationLinkDE = `${baseUrl}/join-instantsplit-group/${urlEncodedGroupName}/${groupCode}`;
-  const invitationLinkEN = `${baseUrl}/join-en-instantsplit-group/${urlEncodedGroupName}/${groupCode}`;
+  const { name: groupName } = groupData.group;
+  const invitationLinkDE = `${baseUrl}${GROUP.JOIN_DE(groupName, groupCode)}`;
+  const invitationLinkEN = `${baseUrl}${GROUP.JOIN_EN(groupName, groupCode)}`;
 
   return (
     <main>
       <HelmetMetaTagsNetlify
         title={t("share-group-invitation-page-title", {
-          groupName: groupData.group.groupName,
+          groupName,
         })}
       />
       <InAppNavigationBar back={true} />
@@ -47,7 +49,7 @@ const ShareGroupInvitationPage = () => {
         <div className={styles.container}>
           <h1>{t("share-group-invitation-page-header")}</h1>
           <ShareGroupInvitation
-            groupName={groupData.group.groupName}
+            groupName={groupName}
             invitationLinkDE={invitationLinkDE}
             invitationLinkEN={invitationLinkEN}
           />

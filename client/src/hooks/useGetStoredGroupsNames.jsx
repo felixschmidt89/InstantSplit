@@ -27,12 +27,9 @@ const useGetStoredGroupsNames = (activeGroupCode) => {
           return;
         }
 
-        const { groupNamesAndGroupCodes } =
-          await fetchStoredGroupNames(groupCodesArray);
+        const { groups } = await fetchStoredGroupNames(groupCodesArray);
 
-        const allGroups = groupNamesAndGroupCodes || [];
-
-        const notActiveGroups = allGroups.filter(
+        const notActiveGroups = groups.filter(
           (group) => group.groupCode !== activeGroupCode,
         );
 
