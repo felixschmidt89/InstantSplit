@@ -37,6 +37,15 @@ const CreatePayment = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (maker === recipient) {
+      showError(
+        t(
+          "payments-router-conflict-error--payment-maker-and-recipient-can't-be-the-same-person",
+        ),
+      );
+      return;
+    }
+
     const payload = {
       groupCode: activeGroupCode,
       maker,

@@ -114,7 +114,6 @@ const GroupHistory = ({ groupCode, groupCurrency }) => {
                     ) : (
                       <RenderGroupPayment
                         item={item}
-                        groupCode={groupCode}
                         groupCurrency={groupCurrency}
                       />
                     )}

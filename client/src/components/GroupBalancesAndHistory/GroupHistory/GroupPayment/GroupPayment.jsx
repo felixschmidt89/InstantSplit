@@ -7,17 +7,17 @@ import { useGroupContext } from "../../../../context/GroupContext.jsx";
 import LOG_LEVELS from "../../../../../../shared/constants/system/loggerConstants.js";
 import debugLog from "../../../../../../shared/utils/debug/debugLog.js";
 import emojiConstants from "../../../../constants/emojiConstants.jsx";
+import NAV_LINKS from "../../../../constants/clientRouteLinks.js";
 
 import styles from "./GroupPayment.module.css";
 
 const { INFO } = LOG_LEVELS;
 
-const GroupPayment = ({ item, groupCode, groupCurrency }) => {
+const GroupPayment = ({ item, groupCurrency }) => {
   const { getMemberName } = useGroupContext();
 
-  const makerIdentifier = item.paymentMaker?._id || item.paymentMaker;
-  const recipientIdentifier =
-    item.paymentRecipient?._id || item.paymentRecipient;
+  const makerIdentifier = item.maker?._id || item.maker;
+  const recipientIdentifier = item.recipient?._id || item.recipient;
 
   const makerName = getMemberName(makerIdentifier);
   const recipientName = getMemberName(recipientIdentifier);
@@ -30,7 +30,7 @@ const GroupPayment = ({ item, groupCode, groupCurrency }) => {
 
   return (
     <Link
-      to={`/payment-details/${groupCode}/${item.itemId}`}
+      to={NAV_LINKS.PAYMENT.DETAILS(item.itemId)}
       className={styles.paymentLink}>
       <div className={styles.payment}>
         <div className={styles.leftColumn}>
@@ -47,7 +47,7 @@ const GroupPayment = ({ item, groupCode, groupCurrency }) => {
         </div>
         <div className={styles.rightColumn}>
           <div className={styles.paymentAmount}>
-            {item.paymentAmount.toFixed(2)}
+            {item.amount.toFixed(2)}
             {groupCurrency}
           </div>
         </div>

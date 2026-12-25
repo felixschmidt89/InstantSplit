@@ -15,7 +15,7 @@ const UpdatePaymentPage = () => {
   const { paymentId } = useParams();
   const { t } = useTranslation();
 
-  const { isChecked, openedViaGroupHistory, openedViaUserTransactionsHistory } =
+  const { isOriginChecked, isFromGroupHistory, isFromUserHistory } =
     useDetermineUpdateTransactionPageOpeningSource();
 
   const { isLoading, paymentInfo } = usePaymentUpdate(paymentId);
@@ -24,10 +24,10 @@ const UpdatePaymentPage = () => {
     <main>
       <HelmetMetaTagsNetlify title={t("update-payment-page-title")} />
 
-      {isChecked && openedViaGroupHistory && (
+      {isOriginChecked && isFromGroupHistory && (
         <InAppNavigationBar previousRoute={true} home={true} />
       )}
-      {isChecked && openedViaUserTransactionsHistory && (
+      {isOriginChecked && isFromUserHistory && (
         <InAppNavigationBar nestedPreviousRoute={true} home={true} />
       )}
 

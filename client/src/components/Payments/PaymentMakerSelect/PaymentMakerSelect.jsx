@@ -8,9 +8,9 @@ import styles from "./PaymentMakerSelect.module.css";
 /**
  * Component for selecting payment maker when creating or updating payments.
  * @param {Object} props - The component props.
- * @param {string} props.paymentMakerName - The name of the selected payment maker.
+ * @param {string} props.paymentMakerName - The id of the selected payment maker.
  * @param {Function} props.onPaymentMakerChange - Callback function to handle changes in the selected payment maker.
- * @param {string[]} props.groupMembers - An array of group members to populate the options.
+ * @param {Object[]} props.groupMembers - An array of group members to populate the options.
  * @param {boolean} props.isUpdate - Indicates whether it's an update. If true, field appears inactive on mount
  * @returns {JSX.Element} React component. */
 const PaymentMakerSelect = ({
@@ -44,8 +44,8 @@ const PaymentMakerSelect = ({
         {t("payment-maker-select-placeholder")}
       </option>
       {groupMembers.map((member) => (
-        <option key={member} value={member}>
-          {member}
+        <option key={member._id} value={member._id}>
+          {member.name}
         </option>
       ))}
     </select>

@@ -5,7 +5,7 @@ import ERROR_CODES from '../../../shared/constants/system/errorConstants.js';
 
 const { NO_CONTENT, NOT_FOUND } = StatusCodes;
 const { PAYMENT_ID } = API_ROUTES.URL_PARAMS;
-const { PAYMENT_ERRORS } = ERROR_CODES.PAYMENT_ERRORS;
+const { PAYMENT_ERRORS } = ERROR_CODES;
 
 const deletePaymentController = async (req, res, next) => {
   try {
@@ -16,7 +16,7 @@ const deletePaymentController = async (req, res, next) => {
     if (!isDeleted) {
       return res.status(NOT_FOUND).json({
         success: false,
-        error: PAYMENT_ERRORS.NOT_FOUND,
+        code: PAYMENT_ERRORS.NOT_FOUND,
       });
     }
 

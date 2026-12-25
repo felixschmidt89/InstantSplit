@@ -1,5 +1,8 @@
+import PAYMENT_CONSTANTS from '../../../shared/constants/models/paymentConstants.js';
 import Payment from '../../models/Payment.js';
 import Member from '../../models/Member.js';
+
+const { PAYMENT_FIELDS } = PAYMENT_CONSTANTS;
 
 const updatePaymentService = async (paymentId, updateData) => {
   const oldPayment = await Payment.findById(paymentId).lean();
@@ -12,10 +15,10 @@ const updatePaymentService = async (paymentId, updateData) => {
   );
 
   const affectedIds = [
-    oldPayment.paymentMaker,
-    oldPayment.paymentRecipient,
-    updatedPayment.paymentMaker,
-    updatedPayment.paymentRecipient,
+    oldPayment[PAYMENT_FIELDS.MAKER],
+    oldPayment[PAYMENT_FIELDS.RECIPIENT],
+    updatedPayment[PAYMENT_FIELDS.MAKER],
+    updatedPayment[PAYMENT_FIELDS.RECIPIENT],
   ];
 
   const uniqueAffectedIds = [

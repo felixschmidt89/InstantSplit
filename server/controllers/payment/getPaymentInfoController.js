@@ -16,7 +16,7 @@ const getPaymentInfoController = async (req, res, next) => {
     if (!payment) {
       return res.status(NOT_FOUND).json({
         success: false,
-        error: PAYMENT_ERRORS.NOT_FOUND,
+        code: PAYMENT_ERRORS.NOT_FOUND,
       });
     }
 
