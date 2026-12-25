@@ -1,4 +1,4 @@
-import { render, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import validateGroupCode from "../../api/groups/validateGroupCode";
 import deleteGroupCodeFromLocalStorage from "../../utils/localStorage/deleteGroupCodeFromLocalStorage.js";
 import InstantSplitPage from "./InstantSplitPage.jsx";
@@ -17,7 +17,10 @@ jest.mock("../../context/GroupContext", () => ({
     refreshGroupMembers: mockRefreshGroupMembers,
   }),
 }));
-jest.mock("../../hooks/useFetchGroupData", () => () => ({ isFetched: true }));
+jest.mock("../../hooks/useFetchGroupData", () => () => ({
+  groupData: { group: { name: "Trip" } },
+  isFetched: true,
+}));
 jest.mock("../../hooks/useGetClientDeviceAndPwaInfo", () => () => ({}));
 jest.mock("react-use-pwa-install", () => ({ usePWAInstall: () => null }));
 jest.mock("react-router-dom", () => ({ useNavigate: () => mockNavigate }));
@@ -53,6 +56,14 @@ jest.mock("../../components/PwaCtaModal/PwaCtaModal/PwaCtaModal", () => () =>
 describe("InstantSplitPage", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  it("should show the group's name as heading", async () => {
+    validateGroupCode.mockResolvedValue({ exists: true });
+
+    render(<InstantSplitPage />);
+
+    expect(await screen.findByRole("heading", { name: "Trip" })).toBeTruthy();
   });
 
   it("should remove a group that doesn't exist from the device", async () => {

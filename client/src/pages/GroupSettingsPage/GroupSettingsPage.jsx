@@ -40,10 +40,7 @@ const GroupSettingsPage = () => {
 
         {isFetched && groupData && (
           <div className={styles.settingsContainer}>
-            <ChangeGroupName
-              groupData={groupData}
-              groupCode={activeGroupCode}
-            />
+            <ChangeGroupName groupData={groupData} />
 
             <ChangeGroupCurrency
               groupCode={activeGroupCode}

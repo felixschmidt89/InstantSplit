@@ -6,10 +6,11 @@ const { LOG_ERROR } = LOG_LEVELS;
 
 const requestUpdateResource = async (resourceType, resourceId, payload) => {
   try {
-    const response = await apiClient.patch(
-      `/${resourceType}/${resourceId}`,
-      payload,
-    );
+    // A group has no id in its address, the server takes it from the group code.
+    const url = resourceId
+      ? `/${resourceType}/${resourceId}`
+      : `/${resourceType}`;
+    const response = await apiClient.patch(url, payload);
     return response;
   } catch (apiError) {
     debugLog(

@@ -7,11 +7,11 @@ import ChangeResourceName from "../../ChangeResourceName/ChangeResourceName";
 
 import styles from "./ChangeGroupName.module.css";
 
-const ChangeGroupName = ({ groupData, groupCode }) => {
+const ChangeGroupName = ({ groupData }) => {
   const containerRef = useRef(null);
   const { t } = useTranslation();
 
-  const [groupName, setGroupName] = useState(groupData.group.groupName);
+  const [groupName, setGroupName] = useState(groupData.group.name);
 
   const { showEdit, handleIconClick, handleChange } = useEditPenVisibility(
     containerRef,
@@ -25,8 +25,6 @@ const ChangeGroupName = ({ groupData, groupCode }) => {
       {showEdit ? (
         <div className={styles.editContainer}>
           <ChangeResourceName
-            resourceId={groupData.group._id}
-            groupCode={groupCode}
             resourceType='group'
             resourceName={groupName}
             enableRedirect={false}

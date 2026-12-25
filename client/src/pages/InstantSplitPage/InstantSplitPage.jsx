@@ -135,7 +135,7 @@ const InstantSplitPage = () => {
               <DefaultAndUserSettingsBar />
 
               <div className={styles.topBar}>
-                <h1>{groupData.group.groupName}</h1>
+                <h1>{groupData.group.name}</h1>
               </div>
 
               <SwitchViewButtonsBar view={view} updateView={updateView} />
