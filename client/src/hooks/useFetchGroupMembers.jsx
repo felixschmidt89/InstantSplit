@@ -15,20 +15,21 @@ const useFetchGroupMembers = (groupCode) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const isFetchingRef = useRef(false);
+  const runningRequestRef = useRef(null);
+  const currentGroupCodeRef = useRef(groupCode);
 
   const getMembers = useCallback(
     async (isPolling = false) => {
-      if (!groupCode || isFetchingRef.current) return;
+      if (!groupCode || groupCode !== currentGroupCodeRef.current) return;
+      if (isPolling && runningRequestRef.current) return;
 
-      if (!isPolling && !isFetched) {
-        setIsLoading(true);
-      }
-
-      isFetchingRef.current = true;
+      const request = {};
+      runningRequestRef.current = request;
 
       try {
         const response = await fetchGroupMembers(groupCode);
+
+        if (runningRequestRef.current !== request) return;
 
         // Renamed from response.users to response.members
         if (response?.members) {
@@ -38,6 +39,8 @@ const useFetchGroupMembers = (groupCode) => {
 
         setError(null);
       } catch (err) {
+        if (runningRequestRef.current !== request) return;
+
         debugLog(
           "Hook Error: useFetchGroupMembers",
           { error: err.message },
@@ -48,25 +51,31 @@ const useFetchGroupMembers = (groupCode) => {
           setError(t("generic-error-message"));
         }
       } finally {
-        setIsLoading(false);
-        isFetchingRef.current = false;
+        if (runningRequestRef.current === request) {
+          setIsLoading(false);
+          runningRequestRef.current = null;
+        }
       }
     },
-    [groupCode, t, isFetched],
+    [groupCode, t],
   );
 
+  // Drops the previous group's members and its running request on a group switch.
   useEffect(() => {
-    if (!groupCode) {
-      setGroupMembers([]);
-      setIsFetched(false);
-      setIsLoading(false);
-      setError(null);
-    }
+    if (groupCode === currentGroupCodeRef.current) return;
+
+    currentGroupCodeRef.current = groupCode;
+    runningRequestRef.current = null;
+    setGroupMembers([]);
+    setIsFetched(false);
+    setIsLoading(false);
+    setError(null);
   }, [groupCode]);
 
   useEffect(() => {
-    if (groupCode && !isFetched && !isFetchingRef.current) {
-      getMembers(false);
+    if (groupCode && !isFetched) {
+      setIsLoading(true);
+      if (!runningRequestRef.current) getMembers(false);
     }
   }, [groupCode, getMembers, isFetched]);
 
