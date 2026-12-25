@@ -35,7 +35,7 @@ const InstantSplitPage = () => {
   const { t } = useTranslation();
   const isPWAInstallPromptAvailable = usePWAInstall();
 
-  const { activeGroupCode } = useGroupContext();
+  const { activeGroupCode, refreshGroupMembers } = useGroupContext();
 
   const [view, setView] = useState(
     () => getStoredViewFromLocalStorage() || VIEWS.BALANCES,
@@ -63,6 +63,11 @@ const InstantSplitPage = () => {
     deletePreviousRouteFromLocalStorage();
     deleteNestedPreviousRouteFromLocalStorage();
   }, []);
+
+  // Shows the balances after an expense or payment was just saved.
+  useEffect(() => {
+    refreshGroupMembers();
+  }, [refreshGroupMembers]);
 
   useEffect(() => {
     if (!activeGroupCode) {
@@ -137,6 +142,7 @@ const InstantSplitPage = () => {
 
               {view === VIEWS.HISTORY ? (
                 <RenderGroupHistory
+                  key={activeGroupCode}
                   groupCode={activeGroupCode}
                   groupCurrency={groupData.group.currency}
                 />
