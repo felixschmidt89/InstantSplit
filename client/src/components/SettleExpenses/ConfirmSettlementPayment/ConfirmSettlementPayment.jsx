@@ -1,105 +1,55 @@
-import { useState } from "react";
-import axios from "axios";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-import styles from "./ConfirmSettlementPayment.module.css";
+import paySettlement from "../../../api/settlements/paySettlement.js";
+import { useGlobalError } from "../../../context/ErrorContext.jsx";
 import { useGroupContext } from "../../../context/GroupContext.jsx";
+import useApi from "../../../hooks/api/useApi.jsx";
 import useConfirmationModalLogicAndActions from "../../../hooks/useConfirmationModalLogicAndActions.jsx";
 import setStoredViewInLocalStorage from "../../../utils/localStorage/setStoredViewInLocalStorage.js";
-import API_URL from "../../../constants/apiConstants.js";
 import CLIENT_STATIC_ROUTES from "../../../constants/clientStaticRoutesConstants.js";
-import debugLog from "../../../../../shared/utils/debug/debugLog.js";
-import LOG_LEVELS from "../../../../../shared/constants/system/loggerConstants.js";
 import emojiConstants from "../../../constants/emojiConstants.jsx";
+import VIEWS from "../../../constants/viewConstants.js";
 import ConfirmationModal from "../../ConfirmationModal/ConfirmationModal.jsx";
 import Emoji from "../../Emoji/Emoji.jsx";
-import VIEWS from "../../../constants/viewConstants.js";
+import COMMON_CONSTANTS from "../../../../../shared/constants/models/commonConstants.js";
+import SETTLEMENT_CONSTANTS from "../../../../../shared/constants/models/settlementConstants.js";
+
+import styles from "./ConfirmSettlementPayment.module.css";
 
 const { INSTANT_SPLIT } = CLIENT_STATIC_ROUTES;
-const { DEBUG, ERROR } = LOG_LEVELS;
+const { COMMON_FIELDS } = COMMON_CONSTANTS;
+const { SETTLEMENT_FIELDS } = SETTLEMENT_CONSTANTS;
 
 const ConfirmSettlementPayment = ({
-  fixedDebitorCreditorOrder,
-  paymentAmount,
-  paymentMakerName,
-  paymentRecipientName,
+  settlementId,
+  debtor,
+  creditor,
+  amount,
   groupCurrency,
-  settlementPaymentSuggestions,
+  onPaymentFail,
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { activeGroupCode } = useGroupContext();
-  const [error, setError] = useState(null);
-
-  debugLog("fixedDebitorCreditorOrder:", fixedDebitorCreditorOrder, DEBUG);
+  const { showError } = useGlobalError();
+  const { activeGroupCode, getMemberName } = useGroupContext();
+  const { execute, isLoading } = useApi(paySettlement);
 
   const handleSettlementPaymentConfirmation = async () => {
-    setError(null);
     try {
-      if (!fixedDebitorCreditorOrder) {
-        const cleanedSettlements = settlementPaymentSuggestions.map(
-          ({ from, to, amount }) => ({
-            from,
-            to,
-            amount: Number(amount),
-            groupCode: activeGroupCode,
-          }),
-        );
-
-        const hasNoSettlements = !cleanedSettlements?.length;
-
-        const hasInvalidSettlementDetails = !cleanedSettlements.every(
-          (settlement) => {
-            const hasSender = Boolean(settlement.from);
-            const hasRecipient = Boolean(settlement.to);
-            const hasValidAmount = Number.isFinite(settlement.amount);
-
-            return hasSender && hasRecipient && hasValidAmount;
-          },
-        );
-
-        if (hasNoSettlements || hasInvalidSettlementDetails) {
-          throw new Error("Invalid settlement data");
-        }
-
-        const persistResponse = await axios.post(`${API_URL}/settlements`, {
-          settlements: cleanedSettlements,
-        });
-
-        debugLog(
-          "Settlement suggestions persisted:",
-          persistResponse.data,
-          DEBUG,
-        );
-      }
-
-      await axios.delete(`${API_URL}/settlements`, {
-        data: {
-          from: paymentMakerName,
-          to: paymentRecipientName,
-          amount: Number(paymentAmount),
-          groupCode: activeGroupCode,
-        },
+      await execute({
+        settlementId,
+        [COMMON_FIELDS.GROUP_CODE]: activeGroupCode,
+        [SETTLEMENT_FIELDS.DEBTOR]: debtor,
+        [SETTLEMENT_FIELDS.CREDITOR]: creditor,
+        [SETTLEMENT_FIELDS.AMOUNT]: amount,
       });
-
-      const response = await axios.post(`${API_URL}/payments`, {
-        paymentMakerName,
-        groupCode: activeGroupCode,
-        paymentAmount: Number(paymentAmount),
-        paymentRecipientName,
-      });
-
-      debugLog("Settlement payment created:", response.data, DEBUG);
 
       setStoredViewInLocalStorage(VIEWS.BALANCES);
       navigate(INSTANT_SPLIT);
     } catch (error) {
-      const errorMessage =
-        error.response?.data?.message || t("generic-error-message");
-      setError(errorMessage);
-
-      debugLog("Error in settlement payment process:", error.message, ERROR);
+      showError(error);
+      onPaymentFail();
     }
   };
 
@@ -108,13 +58,13 @@ const ConfirmSettlementPayment = ({
     handleConfirmation,
     handleShowConfirmation,
     handleHideConfirmation,
-  } = useConfirmationModalLogicAndActions(() =>
-    handleSettlementPaymentConfirmation(),
-  );
+  } = useConfirmationModalLogicAndActions(handleSettlementPaymentConfirmation);
 
   return (
-    <div className={styles.container} onClick={handleShowConfirmation}>
-      <div className={styles.confirm}>
+    <div className={styles.container}>
+      <div
+        className={styles.confirm}
+        onClick={isLoading ? undefined : handleShowConfirmation}>
         <Emoji
           ariaLabel='payment emoji'
           emoji={emojiConstants.payment}
@@ -127,15 +77,14 @@ const ConfirmSettlementPayment = ({
       {isConfirmationVisible && (
         <ConfirmationModal
           message={t("confirm-settlement-payment-message", {
-            paymentMakerName,
-            paymentAmount,
+            paymentMakerName: getMemberName(debtor),
+            paymentAmount: amount.toFixed(2),
             groupCurrency,
-            paymentRecipientName,
+            paymentRecipientName: getMemberName(creditor),
           })}
           onConfirm={handleConfirmation}
           onCancel={handleHideConfirmation}
           isVisible
-          error={error && t(error)}
         />
       )}
     </div>

@@ -11,10 +11,21 @@ const { GROUP_FIELDS } = GROUP;
 const { COMMON_FIELDS } = COMMON;
 const { BALANCE_THRESHOLD } = SYSTEM;
 
+const areSettlementsEqual = ({ storedSettlements, calculatedSettlements }) =>
+  storedSettlements.length === calculatedSettlements.length &&
+  storedSettlements.every((settlement, index) =>
+    Object.values(SETTLEMENT_FIELDS).every(
+      (field) =>
+        String(settlement[field]) ===
+        String(calculatedSettlements[index][field]),
+    ),
+  );
+
 const calculateSettlementsService = async (groupCode) => {
+  // A fixed member order keeps the remaining settlements the same once one of them is paid.
   const members = await Member.find({
     [COMMON_FIELDS.GROUP_CODE]: groupCode,
-  }).lean();
+  }).sort(COMMON_FIELDS.ID);
 
   let debtors = members
     .filter((member) => member.balance <= -BALANCE_THRESHOLD)
@@ -62,9 +73,23 @@ const calculateSettlementsService = async (groupCode) => {
     }
   }
 
-  await Settlement.deleteMany({ [COMMON_FIELDS.GROUP_CODE]: groupCode });
+  const storedSettlements = await Settlement.find({
+    [COMMON_FIELDS.GROUP_CODE]: groupCode,
+  }).sort(COMMON_FIELDS.ID);
 
-  const settlements = await Settlement.insertMany(calculatedSettlements);
+  // Unchanged settlements keep their ids, so a page opened by one member stays valid when another opens it.
+  const hasUnchangedSettlements = areSettlementsEqual({
+    storedSettlements,
+    calculatedSettlements,
+  });
+
+  if (!hasUnchangedSettlements) {
+    await Settlement.deleteMany({ [COMMON_FIELDS.GROUP_CODE]: groupCode });
+  }
+
+  const settlements = hasUnchangedSettlements
+    ? storedSettlements
+    : await Settlement.insertMany(calculatedSettlements);
 
   await Group.updateOne(
     { [COMMON_FIELDS.GROUP_CODE]: groupCode },
