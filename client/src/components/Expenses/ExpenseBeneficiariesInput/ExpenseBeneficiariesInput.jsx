@@ -84,7 +84,7 @@ const ExpenseBeneficiariesInput = ({
                     checked={isChecked}
                     onChange={() => handleCheckboxChange(member)}
                   />
-                  {member.userName}
+                  {member.name}
                 </label>
               </span>
             );

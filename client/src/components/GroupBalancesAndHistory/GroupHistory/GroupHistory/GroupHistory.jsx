@@ -109,7 +109,6 @@ const GroupHistory = ({ groupCode, groupCurrency }) => {
                     {isExpense ? (
                       <RenderGroupExpense
                         item={item}
-                        groupCode={groupCode}
                         groupCurrency={groupCurrency}
                       />
                     ) : (

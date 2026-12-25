@@ -28,7 +28,7 @@ const RenderExpenseDetails = ({
           {t("render-expense-details-total-amount")}:
         </span>
         <span className={styles.value}>
-          {expenseInfo.expenseAmount.toFixed(2)}
+          {expenseInfo.amount.toFixed(2)}
           {groupCurrency}
         </span>
       </li>
@@ -36,9 +36,7 @@ const RenderExpenseDetails = ({
         <span className={styles.key}>
           {t("render-expense-details-paid-by")}:
         </span>
-        <span className={styles.value}>
-          {expenseInfo.expensePayer.userName}
-        </span>
+        <span className={styles.value}>{expenseInfo.payer.name}</span>
       </li>
       <li className={styles.listItem}>
         <span className={styles.key}>

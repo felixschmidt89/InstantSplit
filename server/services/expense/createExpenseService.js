@@ -17,7 +17,12 @@ const { MEMBER_ERRORS } = ERROR_CODES;
 const { NOT_FOUND, BAD_REQUEST } = StatusCodes;
 
 const createExpenseService = async (groupCode, data) => {
-  const { payerId, expenseDescription, expenseAmount, beneficiaryIds } = data;
+  const {
+    [EXPENSE_FIELDS.PAYER]: payerId,
+    [EXPENSE_FIELDS.DESCRIPTION]: expenseDescription,
+    [EXPENSE_FIELDS.AMOUNT]: expenseAmount,
+    [EXPENSE_FIELDS.BENEFICIARIES]: beneficiaryIds,
+  } = data;
 
   const [payer, beneficiaries] = await Promise.all([
     Member.findOne({

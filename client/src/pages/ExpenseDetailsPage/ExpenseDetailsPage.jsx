@@ -19,6 +19,8 @@ import DeleteResource from "../../components/DeleteResource/DeleteResource";
 import InAppNavigation from "../../components/InAppNavigation/InAppNavigationBar/InAppNavigationBar";
 import Emoji from "../../components/Emoji/Emoji.jsx";
 
+import NAV_LINKS from "../../constants/clientRouteLinks.js";
+import COMMON_CONSTANTS from "../../../../shared/constants/models/commonConstants.js";
 import emojiConstants from "../../constants/emojiConstants";
 import LOG_LEVELS from "../../../../shared/constants/system/loggerConstants.js";
 import debugLog from "../../../../shared/utils/debug/debugLog";
@@ -26,13 +28,18 @@ import debugLog from "../../../../shared/utils/debug/debugLog";
 import styles from "./ExpenseDetailsPage.module.css";
 
 const { INFO } = LOG_LEVELS;
+const { COMMON_FIELDS } = COMMON_CONSTANTS;
 
 const ExpenseDetailsPage = () => {
   const { t } = useTranslation();
   const { showError } = useGlobalError();
-  const { groupCode, itemId } = useParams();
+  const { expenseId } = useParams();
 
-  const { groupMembers, isFetched: groupMembersIsFetched } = useGroupContext();
+  const {
+    activeGroupCode: groupCode,
+    groupMembers,
+    isFetched: groupMembersIsFetched,
+  } = useGroupContext();
 
   const {
     data: currencyData,
@@ -41,13 +48,15 @@ const ExpenseDetailsPage = () => {
   } = useApi(fetchGroupCurrency);
 
   const { expenseInfo, isFetched: expenseInfoIsFetched } =
-    useFetchExpenseInfo(itemId);
+    useFetchExpenseInfo(expenseId);
 
   const groupCurrency = currencyData?.currency || null;
 
   useEffect(() => {
     if (groupCode && !currencyInfoIsFetched) {
-      executeFetchCurrency(groupCode).catch(showError);
+      executeFetchCurrency({ [COMMON_FIELDS.GROUP_CODE]: groupCode }).catch(
+        showError,
+      );
     }
   }, [groupCode, currencyInfoIsFetched, executeFetchCurrency, showError]);
 
@@ -62,7 +71,7 @@ const ExpenseDetailsPage = () => {
     !expenseInfo;
 
   const allGroupMembersBenefitFromExpense =
-    groupMembers?.length === expenseInfo?.expenseBeneficiaries?.length;
+    groupMembers?.length === expenseInfo?.beneficiaries?.length;
 
   return (
     <main>
@@ -77,19 +86,17 @@ const ExpenseDetailsPage = () => {
             <Emoji ariaLabel={"expense emoji"} emoji={emojiConstants.expense} />
           </div>
 
-          <h1>{expenseInfo.expenseDescription}</h1>
+          <h1>{expenseInfo.description}</h1>
 
           <div className={styles.detailsBox}>
             <RenderExpenseDetails
               expenseInfo={expenseInfo}
               groupCurrency={groupCurrency}
-              expenseAmountPerBeneficiary={
-                expenseInfo.expenseAmountPerBeneficiary
-              }
-              expenseBeneficiaries={expenseInfo.expenseBeneficiaries}
+              expenseAmountPerBeneficiary={expenseInfo.amountPerBeneficiary}
+              expenseBeneficiaries={expenseInfo.beneficiaries}
             />
             <RenderExpenseBeneficiaries
-              expenseBeneficiaries={expenseInfo.expenseBeneficiaries}
+              expenseBeneficiaries={expenseInfo.beneficiaries}
               allGroupMembersBenefitFromExpense={
                 allGroupMembersBenefitFromExpense
               }
@@ -101,12 +108,12 @@ const ExpenseDetailsPage = () => {
           </div>
 
           <RouteButton
-            route={`update-expense/${groupCode}/${itemId}`}
+            route={NAV_LINKS.EXPENSE.UPDATE(expenseId)}
             buttonText={t("expense-details-edit-expense-button-text")}
             setPreviousRoute={true}
             endIcon={"edit"}
           />
-          <DeleteResource resourceId={itemId} resourceType='expenses' />
+          <DeleteResource resourceId={expenseId} resourceType='expenses' />
         </div>
       )}
     </main>

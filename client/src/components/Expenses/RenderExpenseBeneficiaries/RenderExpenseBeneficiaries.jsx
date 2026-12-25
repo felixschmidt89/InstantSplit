@@ -36,7 +36,7 @@ const RenderExpenseBeneficiaries = ({
           {expenseBeneficiaries.map((beneficiary, index) => (
             <span key={beneficiary._id} className={styles.beneficiary}>
               <span className={styles.noWrap}>
-                {beneficiary.userName}
+                {beneficiary.name}
                 {/* Add a non-breaking space after the comma for all items except for the last one */}
                 {index === expenseBeneficiaries.length - 1 ? "" : ",\u00A0"}
               </span>
