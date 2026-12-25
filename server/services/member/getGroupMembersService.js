@@ -15,10 +15,9 @@ const getGroupMembersService = async (
 ) => {
   return await Member.find({ [COMMON_FIELDS.GROUP_CODE]: groupCode })
     .select(
-      `${MEMBER_FIELDS.NAME} ${MEMBER_FIELDS.BALANCE} ${COMMON_FIELDS.GROUP_CODE} ${COMMON_FIELDS.CREATED_AT}`,
+      `${MEMBER_FIELDS.NAME} ${MEMBER_FIELDS.EXPENSES_PAID} ${MEMBER_FIELDS.EXPENSES_BENEFITTED} ${MEMBER_FIELDS.PAYMENTS_MADE} ${MEMBER_FIELDS.PAYMENTS_RECEIVED} ${COMMON_FIELDS.GROUP_CODE} ${COMMON_FIELDS.CREATED_AT}`,
     )
-    .sort({ [sortBy]: getMongooseSortOrder(order) })
-    .lean();
+    .sort({ [sortBy]: getMongooseSortOrder(order) });
 };
 
 export default getGroupMembersService;

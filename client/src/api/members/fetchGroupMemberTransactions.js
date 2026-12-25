@@ -9,10 +9,7 @@ const { BASE, TRANSACTIONS } = API_ROUTES.MEMBERS;
 
 const fetchGroupMemberTransactions = async (memberId) => {
   try {
-    const { data } = await apiClient.get(
-      `/${BASE}/${memberId}/${TRANSACTIONS}`,
-    );
-    return data;
+    return await apiClient.get(`/${BASE}/${memberId}/${TRANSACTIONS}`);
   } catch (apiError) {
     debugLog(
       "Error fetching group member transactions",

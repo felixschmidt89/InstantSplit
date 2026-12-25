@@ -40,7 +40,6 @@ const GroupMemberTransactionsHistory = ({
               ) : (
                 <RenderGroupMemberPayment
                   item={item}
-                  groupCode={groupCode}
                   onDeleteResource={onDeleteResource}
                   groupCurrency={groupCurrency}
                 />

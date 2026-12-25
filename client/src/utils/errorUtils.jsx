@@ -1,4 +1,8 @@
 import { StatusCodes } from "http-status-codes";
+import LOG_LEVELS from "../../../shared/constants/system/loggerConstants.js";
+import debugLog from "../../../shared/utils/debug/debugLog.js";
+
+const { LOG_ERROR } = LOG_LEVELS;
 
 // TODO: Delete devLog and use debugLog instead throughout the codebase
 export const devLog = (message = "devLog", data) => {

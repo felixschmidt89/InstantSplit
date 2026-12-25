@@ -12,7 +12,7 @@ const getMemberInfoService = async (memberId, groupCode) => {
   const member = await Member.findOne({
     [COMMON_FIELDS.ID]: memberId,
     [COMMON_FIELDS.GROUP_CODE]: groupCode,
-  }).lean();
+  });
 
   if (!member) {
     throw new ApiError(NOT_FOUND, MEMBER_ERRORS.NOT_FOUND);

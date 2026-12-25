@@ -1,19 +1,16 @@
 import { Link } from "react-router-dom";
 import emojiConstants from "../../../../constants/emojiConstants.jsx";
 import Emoji from "../../../Emoji/Emoji.jsx";
+import NAV_LINKS from "../../../../constants/clientRouteLinks.js";
 import styles from "./GroupMemberBalance.module.css";
 
-const GroupMemberBalance = ({
-  groupMemberDetails,
-  groupCode,
-  groupCurrency,
-}) => (
+const GroupMemberBalance = ({ groupMemberDetails, groupCurrency }) => (
   <div className={styles.balancesContainer}>
     <ul>
       {groupMemberDetails.map((member) => (
         <li key={member.memberId} className={styles.groupMemberListItem}>
           <Link
-            to={`/groupmember-details/${groupCode}/${member.memberId}`}
+            to={NAV_LINKS.MEMBERS.DETAILS(member.memberId)}
             className={styles.groupMemberListItemLink}>
             <div className={styles.groupMemberDetails}>
               <div className={styles.leftColumn}>

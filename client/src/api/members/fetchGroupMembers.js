@@ -1,12 +1,10 @@
-import apiClient from "../axiosInstance.js";
+import apiGet from "../utils/apiGet.js";
+import buildGroupConfig from "../buildGroupConfig.js";
 import API_ROUTES from "../../../../shared/constants/api/apiRouteConstants.js";
 
 const { BASE } = API_ROUTES.MEMBERS;
 
-const fetchGroupMembers = async (groupId) => {
-  const { data } = await apiClient.get(`/${BASE}/${groupId}`);
-
-  return data;
-};
+const fetchGroupMembers = (groupCode) =>
+  apiGet(`/${BASE}`, {}, buildGroupConfig(groupCode));
 
 export default fetchGroupMembers;

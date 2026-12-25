@@ -7,7 +7,7 @@ const { MEMBER_KEYS } = PAYLOAD_KEYS;
 
 const createMemberController = async (req, res, next) => {
   try {
-    const { [MEMBER_KEYS.NAME]: memberName } = req.body;
+    const { [MEMBER_KEYS.MEMBER_NAME]: memberName } = req.body;
     const { groupCode } = req.context;
 
     const member = await createMemberService({

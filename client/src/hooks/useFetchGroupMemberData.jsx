@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
 import { useTranslation } from "react-i18next";
 import debugLog from "../../../shared/utils/debug/debugLog.js";
-import API_URL from "../constants/apiConstants";
+import apiGet from "../api/utils/apiGet.js";
+import API_ROUTES from "../../../shared/constants/api/apiRouteConstants.js";
 
-const useFetchGroupMemberData = (userId) => {
+const useFetchGroupMemberData = (memberId) => {
   const { t } = useTranslation();
   const [groupMemberData, setGroupMemberData] = useState(null);
   const [isFetched, setIsFetched] = useState(false);
@@ -13,8 +13,10 @@ const useFetchGroupMemberData = (userId) => {
   useEffect(() => {
     const fetchGroupMemberData = async () => {
       try {
-        const response = await axios.get(`${API_URL}/users/${userId}`);
-        const groupMemberData = response.data.user;
+        const response = await apiGet(
+          `/${API_ROUTES.MEMBERS.BASE}/${memberId}`,
+        );
+        const groupMemberData = response.member;
         debugLog("Group member data fetched:", groupMemberData);
         setGroupMemberData(groupMemberData);
         setIsFetched(true);
@@ -25,7 +27,7 @@ const useFetchGroupMemberData = (userId) => {
     };
 
     fetchGroupMemberData();
-  }, [userId, t]);
+  }, [memberId, t]);
 
   return { groupMemberData, isFetched, error };
 };

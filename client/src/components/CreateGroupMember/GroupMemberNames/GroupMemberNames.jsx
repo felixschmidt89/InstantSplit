@@ -7,10 +7,10 @@ import DeleteGroupMemberBin from "../DeleteGroupMemberBin/DeleteGroupMemberBin.j
 import Spinner from "../../Spinner/Spinner.jsx";
 import Emoji from "../../Emoji/Emoji.jsx";
 import emojiConstants from "../../../constants/emojiConstants.jsx";
-import CLIENT_DYNAMIC_ROUTES from "../../../constants/clientDynamicRoutesConstants.js";
+import NAV_LINKS from "../../../constants/clientRouteLinks.js";
 import styles from "./GroupMemberNames.module.css";
 
-const { MEMBER_DETAILS } = CLIENT_DYNAMIC_ROUTES;
+const { MEMBERS } = NAV_LINKS;
 
 const GroupMemberNames = ({ isInAppGroupCreation }) => {
   const { t } = useTranslation();
@@ -56,8 +56,8 @@ const GroupMemberNames = ({ isInAppGroupCreation }) => {
             </span>
           ) : (
             <ul className={styles.list}>
-              {groupMembers.map(({ _id, memberName }) => {
-                const memberDetailsPath = MEMBER_DETAILS(groupCode, _id);
+              {groupMembers.map(({ _id, name: memberName }) => {
+                const memberDetailsPath = MEMBERS.DETAILS(_id);
 
                 return (
                   <li key={_id} className={styles.listItem}>

@@ -39,7 +39,7 @@ export const GroupProvider = ({ children }) => {
     const map = {};
     if (groupMembers?.length) {
       groupMembers.forEach((member) => {
-        map[member._id] = member.userName;
+        map[member._id] = member.name;
       });
     }
     return map;

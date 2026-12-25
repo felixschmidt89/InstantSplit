@@ -8,7 +8,7 @@ import ApiError from '../../utils/errors/ApiError.js';
 const { CONFLICT } = StatusCodes;
 const { MEMBER_FIELDS } = MEMBER;
 const { COMMON_FIELDS } = COMMON;
-const { MEMBER_ERRORS } = ERROR_CODES.MEMBER_ERRORS;
+const { MEMBER_ERRORS } = ERROR_CODES;
 
 const createMemberService = async (memberData) => {
   const { memberName, groupCode } = memberData;

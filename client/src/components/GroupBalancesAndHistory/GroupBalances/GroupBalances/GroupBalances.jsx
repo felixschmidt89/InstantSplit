@@ -15,12 +15,7 @@ const { DEBUG } = LOG_LEVELS;
 const GroupBalances = ({ groupCurrency }) => {
   const { showError } = useGlobalError();
 
-  const {
-    activeGroupCode: groupCode,
-    groupMembers,
-    isLoading,
-    error: contextError,
-  } = useGroupContext();
+  const { groupMembers, isLoading, error: contextError } = useGroupContext();
 
   useEffect(() => {
     if (contextError) {
@@ -36,26 +31,24 @@ const GroupBalances = ({ groupCurrency }) => {
       const isNoEdgeCase =
         groupMembers.length > 1 &&
         groupMembers.every(
-          (member) =>
-            Math.abs(member.memberBalance) <= SYSTEM.BALANCE_THRESHOLD,
+          (member) => Math.abs(member.balance) <= SYSTEM.BALANCE_THRESHOLD,
         ) &&
-        Math.abs(memer.memberBalance) <=
+        Math.abs(member.balance) <=
           (groupMembers.length - 1) * SYSTEM.BALANCE_THRESHOLD;
 
       debugLog(
         "Balance Edge Case Check",
-        { memberName: member.memberName, isNoEdgeCase },
+        { memberName: member.name, isNoEdgeCase },
         DEBUG,
       );
 
       return {
         memberId: member._id,
-        memberName: member.memberName,
+        memberName: member.name,
         memberBalance:
-          Math.abs(member.memberBalance) <= SYSTEM.BALANCE_THRESHOLD &&
-          isNoEdgeCase
+          Math.abs(member.balance) <= SYSTEM.BALANCE_THRESHOLD && isNoEdgeCase
             ? 0
-            : +parseFloat(member.memberBalance).toFixed(2),
+            : +parseFloat(member.balance).toFixed(2),
       };
     });
   }, [groupMembers]);
@@ -73,7 +66,6 @@ const GroupBalances = ({ groupCurrency }) => {
       {groupMemberDetails.length > 0 ? (
         <GroupMemberBalance
           groupMemberDetails={groupMemberDetails}
-          groupCode={groupCode}
           groupCurrency={groupCurrency}
         />
       ) : (

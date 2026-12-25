@@ -1,7 +1,10 @@
 import { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
-import apiClient from "../../../api/axiosInstance";
+import apiPost from "../../../api/utils/apiPost.js";
+import buildGroupConfig from "../../../api/buildGroupConfig.js";
+import API_ROUTES from "../../../../../shared/constants/api/apiRouteConstants.js";
+import PAYLOAD_KEYS from "../../../../../shared/constants/api/payloadKeyConstants.js";
 import { useGroupContext } from "../../../context/GroupContext";
 import { useGlobalError } from "../../../context/ErrorContext";
 import { handleApiErrors } from "../../../utils/errorUtils";
@@ -12,6 +15,8 @@ import styles from "./CreateGroupMemberForm.module.css";
 import debugLog from "../../../../../shared/utils/debug/debugLog.js";
 
 const { sendFormSubmitButtonStyles } = STYLES;
+const { MEMBERS } = API_ROUTES;
+const { MEMBER_KEYS } = PAYLOAD_KEYS;
 
 const CreateGroupMemberForm = () => {
   const { t } = useTranslation();
@@ -34,10 +39,11 @@ const CreateGroupMemberForm = () => {
     setError(null);
 
     try {
-      await apiClient.post(`/users`, {
-        userName,
-        groupCode,
-      });
+      await apiPost(
+        `/${MEMBERS.BASE}`,
+        { [MEMBER_KEYS.MEMBER_NAME]: userName },
+        buildGroupConfig(groupCode),
+      );
 
       setUserName("");
 
@@ -46,7 +52,7 @@ const CreateGroupMemberForm = () => {
       }
     } catch (apiError) {
       if (apiError.response) {
-        handleApiErrors(apiError, setError, "users", showError, t);
+        handleApiErrors(apiError, setError, "members", showError, t);
       } else {
         const genericMessage = t("generic-error-message");
         setError(genericMessage);

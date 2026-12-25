@@ -9,18 +9,19 @@ import Emoji from "../../Emoji/Emoji.jsx";
 import RenderDataAttributeWithAriaLabel from "../../RenderDataAttributeWithAriaLabel/RenderDataAttributeWithAriaLabel";
 import LinkToPage from "../../InAppNavigation/LinkToPage/LinkToPage";
 
+import NAV_LINKS from "../../../constants/clientRouteLinks.js";
+
 // Styles
 import styles from "./RenderGroupMemberPayment.module.css";
 
 const RenderGroupMemberPayment = ({
   item,
-  groupCode,
   onDeleteResource,
   groupCurrency,
 }) => {
   const { t } = useTranslation();
 
-  if (!item?.paymentMaker?.userName || !item?.paymentRecipient?.userName) {
+  if (!item?.maker?.name || !item?.recipient?.name) {
     return null;
   }
 
@@ -37,7 +38,7 @@ const RenderGroupMemberPayment = ({
               {t("groupmember-transaction-history-payment-by-key")}:{" "}
             </span>
             <RenderDataAttributeWithAriaLabel
-              attribute={item.paymentMaker.userName}
+              attribute={item.maker.name}
               ariaLabel={"name of the payment maker"}
             />
           </li>
@@ -46,7 +47,7 @@ const RenderGroupMemberPayment = ({
               {t("groupmember-transaction-history-payment-to-key")}:{" "}
             </span>
             <RenderDataAttributeWithAriaLabel
-              attribute={item.paymentRecipient.userName}
+              attribute={item.recipient.name}
               ariaLabel={"name of the payment recipient"}
             />
           </li>
@@ -79,7 +80,7 @@ const RenderGroupMemberPayment = ({
           <div className={styles.paymentAmount}>
             <div>
               <RenderDataAttributeWithAriaLabel
-                attribute={item.paymentAmount?.toFixed(2) || "0.00"}
+                attribute={item.amount?.toFixed(2) || "0.00"}
                 ariaLabel={"payment amount"}
               />
               <span>{groupCurrency}</span>
@@ -88,7 +89,7 @@ const RenderGroupMemberPayment = ({
         </li>
         <li className={styles.actionLine}>
           <LinkToPage
-            to={`/update-payment/${groupCode}/${item._id}`}
+            to={NAV_LINKS.PAYMENT.UPDATE(item._id)}
             setNestedPreviousRoute={true}
             color='var(--color-signal)'
             hoverColor='var(--color-signal-dark'>

@@ -7,9 +7,13 @@ const { RESOURCE_IDS } = RESOURCE;
 
 const getMemberTransactionsController = async (req, res, next) => {
   try {
+    const { groupCode } = req.context;
     const { [RESOURCE_IDS.MEMBER_ID]: memberId } = req.params;
 
-    const transactions = await getMemberTransactionsService(memberId);
+    const transactions = await getMemberTransactionsService(
+      memberId,
+      groupCode,
+    );
 
     return res.status(OK).json({
       success: true,

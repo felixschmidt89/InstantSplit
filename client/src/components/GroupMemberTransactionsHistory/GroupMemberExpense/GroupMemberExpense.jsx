@@ -6,6 +6,7 @@ import DeleteResource from "../../DeleteResource/DeleteResource.jsx";
 import RenderDataAttributeWithAriaLabel from "../../RenderDataAttributeWithAriaLabel/RenderDataAttributeWithAriaLabel.jsx";
 import LinkToPage from "../../InAppNavigation/LinkToPage/LinkToPage.jsx";
 import Emoji from "../../Emoji/Emoji.jsx";
+import NAV_LINKS from "../../../constants/clientRouteLinks.js";
 import styles from "./GroupMemberExpense.module.css";
 
 const { RESOURCE_TYPES } = RESOURCE;
@@ -13,15 +14,15 @@ const { EXPENSE } = RESOURCE_TYPES;
 
 const GroupMemberExpense = ({ item, onDeleteResource, groupCurrency }) => {
   const { t } = useTranslation();
-  const { activeGroupCode, groupMembers } = useGroupContext();
+  const { groupMembers } = useGroupContext();
 
   const {
     _id,
-    expenseDescription,
-    expensePayer,
-    expenseBeneficiaries,
-    expenseAmount,
-    expenseAmountPerBeneficiary,
+    description: expenseDescription,
+    payer: expensePayer,
+    beneficiaries: expenseBeneficiaries,
+    amount: expenseAmount,
+    amountPerBeneficiary: expenseAmountPerBeneficiary,
     createdAt,
     updatedAt,
   } = item;
@@ -32,7 +33,7 @@ const GroupMemberExpense = ({ item, onDeleteResource, groupCurrency }) => {
 
   const beneficiaries = allGroupMembersBenefitFromExpense
     ? t("render-expense-beneficiaries-all-group-members")
-    : expenseBeneficiaries.map((b) => b.userName).join(", ");
+    : expenseBeneficiaries.map((b) => b.name).join(", ");
 
   return (
     <div className={styles.expenses}>
@@ -55,7 +56,7 @@ const GroupMemberExpense = ({ item, onDeleteResource, groupCurrency }) => {
               {t("groupmember-transaction-history-paid-by-key")}:{" "}
             </span>
             <RenderDataAttributeWithAriaLabel
-              attribute={expensePayer.userName}
+              attribute={expensePayer.name}
               ariaLabel='name of the expense payer'
             />
           </li>
@@ -115,9 +116,7 @@ const GroupMemberExpense = ({ item, onDeleteResource, groupCurrency }) => {
           </div>
         </li>
         <li className={styles.actionLine}>
-          <LinkToPage
-            to={`/update-expense/${activeGroupCode}/${_id}`}
-            setNestedPreviousRoute>
+          <LinkToPage to={NAV_LINKS.EXPENSE.UPDATE(_id)} setNestedPreviousRoute>
             {t("groupmember-transaction-history-edit-link")}
           </LinkToPage>
         </li>

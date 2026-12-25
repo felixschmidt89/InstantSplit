@@ -7,6 +7,7 @@ import { useGlobalError } from "../../context/ErrorContext.jsx";
 import useApi from "../../hooks/api/useApi.jsx";
 import useGroupMemberTransactions from "../../hooks/useGroupMemberTransactions";
 
+import COMMON_CONSTANTS from "../../../../shared/constants/models/commonConstants.js";
 import fetchGroupCurrency from "../../api/groups/fetchGroupCurrency.js";
 
 import HelmetMetaTagsNetlify from "../../components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify";
@@ -17,12 +18,18 @@ import InAppNavigationBar from "../../components/InAppNavigation/InAppNavigation
 
 import styles from "./GroupMemberTransactionHistoryPage.module.css";
 
+const { COMMON_FIELDS } = COMMON_CONSTANTS;
+
 const GroupMemberTransactionHistoryPage = () => {
   const { t } = useTranslation();
   const { showError } = useGlobalError();
-  const { groupCode, userId } = useParams();
+  const { memberId } = useParams();
 
-  const { groupMembers, isFetched: groupMembersIsFetched } = useGroupContext();
+  const {
+    activeGroupCode: groupCode,
+    groupMembers,
+    isFetched: groupMembersIsFetched,
+  } = useGroupContext();
 
   const {
     data: currencyData,
@@ -35,13 +42,15 @@ const GroupMemberTransactionHistoryPage = () => {
     isLoading: transactionsIsLoading,
     error: transactionsError,
     refetchTransactions,
-  } = useGroupMemberTransactions(userId);
+  } = useGroupMemberTransactions(memberId);
 
   const groupCurrency = currencyData?.currency || null;
 
   useEffect(() => {
     if (groupCode && !currencyInfoIsFetched) {
-      executeFetchCurrency(groupCode).catch(showError);
+      executeFetchCurrency({ [COMMON_FIELDS.GROUP_CODE]: groupCode }).catch(
+        showError,
+      );
     }
   }, [groupCode, currencyInfoIsFetched, executeFetchCurrency, showError]);
 
