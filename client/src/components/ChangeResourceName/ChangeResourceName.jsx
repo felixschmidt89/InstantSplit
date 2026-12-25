@@ -7,15 +7,29 @@ import FormSubmitButton from "../FormSubmitButton/FormSubmitButton.jsx";
 import styles from "./ChangeResourceName.module.css";
 import useUpdateResource from "../../hooks/useUpdateResource.jsx";
 import STYLES from "../../constants/stylesConstants.jsx";
+import COMMON_CONSTANTS from "../../../../shared/constants/models/commonConstants.js";
+import GROUP_CONSTANTS from "../../../../shared/constants/models/groupConstants.js";
+import MEMBER_CONSTANTS from "../../../../shared/constants/models/memberConstants.js";
+import RESOURCE from "../../../../shared/constants/domain/resourceConstants.js";
+import ERROR_CODES from "../../../../shared/constants/system/errorConstants.js";
 
 const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
 const { sendFormSubmitButtonStyles } = STYLES;
+const { COMMON_LIMITS } = COMMON_CONSTANTS;
+const { GROUP_FIELDS } = GROUP_CONSTANTS;
+const { MEMBER_FIELDS } = MEMBER_CONSTANTS;
+const { RESOURCE_TYPES } = RESOURCE;
+const { MEMBER_ERRORS } = ERROR_CODES;
+
+const NAME_FIELDS = {
+  [RESOURCE_TYPES.GROUP]: GROUP_FIELDS.NAME,
+  [RESOURCE_TYPES.MEMBER]: MEMBER_FIELDS.NAME,
+};
 
 const ChangeResourceName = ({
   resourceId,
   resourceType,
   resourceName,
-  groupCode,
   headerText,
   inputWidth = 20,
   enableRedirect = true,
@@ -30,13 +44,7 @@ const ChangeResourceName = ({
   const [newResourceName, setNewResourceName] = useState(resourceName);
   const pluralResourceType = `${resourceType}s`;
 
-  const updatePayload = {
-    [`${resourceType}Id`]: resourceId,
-    [`${resourceType}Name`]: newResourceName,
-    groupCode,
-  };
-
-  const { updateResource, error: hookError } = useUpdateResource(
+  const { updateResource } = useUpdateResource(
     pluralResourceType,
     resourceId,
     enableRedirect ? redirectRoute : undefined,
@@ -46,11 +54,20 @@ const ChangeResourceName = ({
   const handleFormSubmit = async (event) => {
     event.preventDefault();
 
+    if (!newResourceName.trim()) return;
+
     try {
-      await updateResource(updatePayload);
+      await updateResource({ [NAME_FIELDS[resourceType]]: newResourceName });
       inputRef.current?.blur();
     } catch (apiError) {
-      showError(hookError ? t(hookError) : t("generic-error-message"));
+      const isNameTaken =
+        apiError.response?.data?.code === MEMBER_ERRORS.ALREADY_EXISTS;
+
+      showError(
+        isNameTaken
+          ? t("users-router-conflict-error-name-is-already-taken-in-this-group")
+          : t("generic-error-message"),
+      );
     }
   };
 
@@ -67,6 +84,7 @@ const ChangeResourceName = ({
           className={`${styles.inputField} ${styles.idleOnMount || ""}`.trim()}
           type='text'
           value={newResourceName}
+          maxLength={COMMON_LIMITS.NAME_MAX_LENGTH}
           onChange={handleInputChange}
           placeholder={resourceName}
           style={{ width: `${inputWidth}rem` }}

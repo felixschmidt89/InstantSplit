@@ -10,12 +10,9 @@ const { COMMON_FIELDS } = COMMON;
 const { GROUP_ERRORS } = ERROR_CODES;
 const { NOT_FOUND } = StatusCodes;
 
-const changeGroupNameService = async (groupId, groupCode, name) => {
+const changeGroupNameService = async ({ groupCode, name = '' }) => {
   const updatedGroup = await Group.findOneAndUpdate(
-    {
-      [COMMON_FIELDS.ID]: groupId,
-      [COMMON_FIELDS.GROUP_CODE]: groupCode,
-    },
+    { [COMMON_FIELDS.GROUP_CODE]: groupCode },
     { [GROUP_FIELDS.NAME]: name },
     { new: true, runValidators: true },
   ).lean();

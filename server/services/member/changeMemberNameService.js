@@ -11,8 +11,8 @@ const { COMMON_FIELDS } = COMMON;
 const { MEMBER_ERRORS } = ERROR_CODES;
 
 const changeMemberNameService = async (memberData) => {
-  const { memberId, memberName, groupCode } = memberData;
-  const sanitizedName = memberName.trim();
+  const { memberId, name, groupCode } = memberData;
+  const sanitizedName = String(name ?? '').trim();
 
   const existingMember = await Member.findOne({
     [MEMBER_FIELDS.NAME]: sanitizedName,

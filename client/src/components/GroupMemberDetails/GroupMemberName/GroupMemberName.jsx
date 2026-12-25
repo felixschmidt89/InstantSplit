@@ -12,8 +12,7 @@ const { MEMBER } = RESOURCE_TYPES;
 
 const GroupMemberName = ({ memberId }) => {
   const containerRef = useRef(null);
-  const { getMemberName, activeGroupCode, refreshGroupMembers } =
-    useGroupContext();
+  const { getMemberName, refreshGroupMembers } = useGroupContext();
 
   const [optimisticName, setOptimisticName] = useState(null);
 
@@ -38,7 +37,6 @@ const GroupMemberName = ({ memberId }) => {
             resourceId={memberId}
             resourceType={MEMBER}
             resourceName={displayName}
-            groupCode={activeGroupCode}
             inputWidth={20}
             enableRedirect={false}
             callback={handleNameUpdateSuccess}
