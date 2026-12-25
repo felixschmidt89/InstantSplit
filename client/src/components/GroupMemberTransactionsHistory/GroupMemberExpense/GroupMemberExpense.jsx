@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useGroupContext } from "../../../context/GroupContext.jsx";
 import emojiConstants from "../../../constants/emojiConstants.jsx";
-import RESOURCE from "../../../../../shared/constants/domain/resourceConstants.js";
+import API_ROUTES from "../../../../../shared/constants/api/apiRouteConstants.js";
 import DeleteResource from "../../DeleteResource/DeleteResource.jsx";
 import RenderDataAttributeWithAriaLabel from "../../RenderDataAttributeWithAriaLabel/RenderDataAttributeWithAriaLabel.jsx";
 import LinkToPage from "../../InAppNavigation/LinkToPage/LinkToPage.jsx";
@@ -9,8 +9,7 @@ import Emoji from "../../Emoji/Emoji.jsx";
 import NAV_LINKS from "../../../constants/clientRouteLinks.js";
 import styles from "./GroupMemberExpense.module.css";
 
-const { RESOURCE_TYPES } = RESOURCE;
-const { EXPENSE } = RESOURCE_TYPES;
+const { EXPENSES } = API_ROUTES;
 
 const GroupMemberExpense = ({ item, onDeleteResource, groupCurrency }) => {
   const { t } = useTranslation();
@@ -123,7 +122,7 @@ const GroupMemberExpense = ({ item, onDeleteResource, groupCurrency }) => {
         <li className={styles.actionLine}>
           <DeleteResource
             resourceId={_id}
-            resourceType={EXPENSE}
+            resourceType={EXPENSES.BASE}
             onDeleteResource={onDeleteResource}
             isButton={false}
             navigateOnDelete={false}

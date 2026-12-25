@@ -1,10 +1,6 @@
-import apiClient from "../axiosInstance.js";
-import buildGroupConfig from "../buildGroupConfig.js";
+import apiDelete from "../utils/apiDelete.js";
 
-const requestDeleteResource = async (endpointPath, groupCode = null) => {
-  await apiClient.delete(endpointPath, buildGroupConfig(groupCode));
-
-  return true;
-};
+const requestDeleteResource = ({ resourceType, resourceId }) =>
+  apiDelete(`/${resourceType}/${resourceId}`);
 
 export default requestDeleteResource;

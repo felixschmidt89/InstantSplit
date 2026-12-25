@@ -3,7 +3,6 @@ import { MdDelete } from "react-icons/md";
 import { useTranslation } from "react-i18next";
 
 import { useGroupContext } from "../../../context/GroupContext";
-import { useGlobalError } from "../../../context/ErrorContext";
 import useDeleteResource from "../../../hooks/useDeleteResource";
 import ConfirmationModal from "../../ConfirmationModal/ConfirmationModal";
 
@@ -12,12 +11,11 @@ import styles from "./DeleteGroupMemberBin.module.css";
 const DeleteGroupMemberBin = ({ memberId, groupMemberName }) => {
   const { t } = useTranslation();
   const { refreshGroupMembers } = useGroupContext();
-  const { showError } = useGlobalError();
 
   const [shouldShowConfirmationModal, setShouldShowConfirmationModal] =
     useState(false);
 
-  const { deleteResource, error: hookError } = useDeleteResource(
+  const { deleteResource, error, resetError } = useDeleteResource(
     "members",
     memberId,
     null,
@@ -25,15 +23,17 @@ const DeleteGroupMemberBin = ({ memberId, groupMemberName }) => {
   );
 
   const handleShowConfirmation = () => setShouldShowConfirmationModal(true);
-  const handleHideConfirmation = () => setShouldShowConfirmationModal(false);
+  const handleHideConfirmation = () => {
+    setShouldShowConfirmationModal(false);
+    resetError();
+  };
 
   const handleDelete = async () => {
     try {
       await deleteResource();
       handleHideConfirmation();
-    } catch (error) {
-      setShouldShowConfirmationModal(false);
-      showError(hookError ? t(hookError) : t("generic-error-message"));
+    } catch {
+      // The open confirmation modal shows the error from useDeleteResource.
     }
   };
 
@@ -54,7 +54,7 @@ const DeleteGroupMemberBin = ({ memberId, groupMemberName }) => {
           onConfirm={handleDelete}
           onCancel={handleHideConfirmation}
           isVisible={shouldShowConfirmationModal}
-          error={hookError}
+          error={error}
         />
       )}
     </div>

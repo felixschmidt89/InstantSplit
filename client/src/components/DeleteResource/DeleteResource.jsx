@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -22,28 +22,14 @@ const DeleteResource = ({
 }) => {
   const { t } = useTranslation();
   const [isConfirmationVisible, setIsConfirmationVisible] = useState(false);
-  const [localError, setLocalError] = useState(null);
 
   const redirectPath = navigateOnDelete ? route : undefined;
 
-  const { deleteResource, error: hookError } = useDeleteResource(
+  const { deleteResource, error, resetError } = useDeleteResource(
     resourceType,
     resourceId,
     redirectPath,
   );
-
-  useEffect(() => {
-    // TODO: Centralize error handling and transformation logic in a utility function for consistency across the app
-    if (hookError) {
-      const transformedError = `delete-resource-error-${hookError
-        .toLowerCase()
-        .replace(/[^\w\s]|_/g, "")
-        .replace(/\s+/g, "-")}`;
-      setLocalError(transformedError);
-    } else {
-      setLocalError(null);
-    }
-  }, [hookError]);
 
   const handleDelete = async () => {
     try {
@@ -60,7 +46,10 @@ const DeleteResource = ({
   };
 
   const handleShowConfirmation = () => setIsConfirmationVisible(true);
-  const handleHideConfirmation = () => setIsConfirmationVisible(false);
+  const handleHideConfirmation = () => {
+    setIsConfirmationVisible(false);
+    resetError();
+  };
 
   return (
     <div className={styles.container}>
@@ -91,7 +80,7 @@ const DeleteResource = ({
           onConfirm={handleDelete}
           onCancel={handleHideConfirmation}
           isVisible={isConfirmationVisible}
-          error={localError && t(localError)}
+          error={error}
         />
       )}
     </div>
