@@ -8,6 +8,7 @@ import { useGlobalError } from "../../../context/ErrorContext.jsx";
 import LOG_LEVELS from "../../../../../shared/constants/system/loggerConstants.js";
 import debugLog from "../../../../../shared/utils/debug/debugLog.js";
 
+import EXPENSE_CONSTANTS from "../../../../../shared/constants/models/expenseConstants.js";
 import NAV_LINKS from "../../../constants/clientRouteLinks.js";
 import STYLES_OBJECT from "../../../constants/stylesConstants.jsx";
 import { useGroupContext } from "../../../context/GroupContext";
@@ -20,6 +21,7 @@ import ExpensePayerSelect from "../ExpensePayerSelect/ExpensePayerSelect.jsx";
 import ExpenseBeneficiariesInput from "../ExpenseBeneficiariesInput/ExpenseBeneficiariesInput.jsx";
 
 const { LOG_ERROR } = LOG_LEVELS;
+const { EXPENSE_FIELDS } = EXPENSE_CONSTANTS;
 const { STATIC: TO } = NAV_LINKS;
 const { INSTANT_SPLIT } = TO;
 const buttonStyles = STYLES_OBJECT;
@@ -50,26 +52,26 @@ const CreateExpense = ({ groupCode }) => {
     const isBeneficiaryMissing = selectedBeneficiaries.length === 0;
 
     if (isPayerMissing) {
-      showError(t("expense-payer-required-error"));
+      showError(t("expenses-router-bad-request-error-missing-expense-payer"));
       return;
     }
 
     if (isBeneficiaryMissing) {
-      showError(t("expense-beneficiaries-required-error"));
+      showError(
+        t(
+          "expenses-router-bad-request-error-at-least-1-expense-beneficiary-is-required",
+        ),
+      );
       return;
     }
 
     try {
-      const amount = parseFloat(expenseAmount);
-      const amountPerBeneficiary = amount / selectedBeneficiaries.length;
-
       const payload = {
-        expenseDescription,
-        expenseAmount: amount,
-        expenseAmountPerBeneficiary: amountPerBeneficiary,
         groupCode,
-        expensePayerId: expensePayer._id,
-        expenseBeneficiaryIds: selectedBeneficiaries.map(
+        [EXPENSE_FIELDS.DESCRIPTION]: expenseDescription,
+        [EXPENSE_FIELDS.AMOUNT]: parseFloat(expenseAmount),
+        [EXPENSE_FIELDS.PAYER]: expensePayer._id,
+        [EXPENSE_FIELDS.BENEFICIARIES]: selectedBeneficiaries.map(
           (beneficiary) => beneficiary._id,
         ),
       };

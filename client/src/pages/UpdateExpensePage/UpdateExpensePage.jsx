@@ -15,22 +15,22 @@ import styles from "./UpdateExpensePage.module.css";
 const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
 
 const UpdateExpensePage = () => {
-  const { groupCode, expenseId } = useParams();
+  const { expenseId } = useParams();
   const { t } = useTranslation();
 
-  const { isFetched: isMembersFetched } = useGroupContext();
+  const { activeGroupCode: groupCode, isFetched: isMembersFetched } =
+    useGroupContext();
   const { isLoading: isExpenseLoading, expenseInfo } =
     useExpenseUpdate(expenseId);
 
-  const { isChecked, openedViaGroupHistory, openedViaUserTransactionsHistory } =
+  const { isOriginChecked, isFromGroupHistory, isFromUserHistory } =
     useDetermineUpdateTransactionPageOpeningSource();
 
   const isPageLoading = !isMembersFetched || isExpenseLoading;
   // TODO: Update semantic variable name
 
-  const showGroupHistoryNavigation = isChecked && openedViaGroupHistory;
-  const showUserHistoryNavigation =
-    isChecked && openedViaUserTransactionsHistory;
+  const showGroupHistoryNavigation = isOriginChecked && isFromGroupHistory;
+  const showUserHistoryNavigation = isOriginChecked && isFromUserHistory;
 
   return (
     <main>

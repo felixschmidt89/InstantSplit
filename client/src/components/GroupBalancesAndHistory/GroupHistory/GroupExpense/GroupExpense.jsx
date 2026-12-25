@@ -7,20 +7,22 @@ import LOG_LEVELS from "../../../../../../shared/constants/system/loggerConstant
 import debugLog from "../../../../../../shared/utils/debug/debugLog.js";
 import emojiConstants from "../../../../constants/emojiConstants.jsx";
 
+import NAV_LINKS from "../../../../constants/clientRouteLinks.js";
+
 import styles from "./GroupExpense.module.css";
 
 const { INFO } = LOG_LEVELS;
 
-const GroupExpense = ({ item, groupCode, groupCurrency }) => {
+const GroupExpense = ({ item, groupCurrency }) => {
   const { t } = useTranslation();
 
   const { getMemberName, groupMembers } = useGroupContext();
 
-  const payerIdentifier = item.expensePayer?._id || item.expensePayer;
+  const payerIdentifier = item.payer?._id || item.payer;
   const payerName = getMemberName(payerIdentifier);
 
   const doesEveryMemberBenefit =
-    groupMembers && item.expenseBeneficiaries.length === groupMembers.length;
+    groupMembers && item.beneficiaries.length === groupMembers.length;
 
   debugLog(
     "Rendering expense item",
@@ -30,7 +32,7 @@ const GroupExpense = ({ item, groupCode, groupCurrency }) => {
 
   return (
     <Link
-      to={`/expense-details/${groupCode}/${item.itemId}`}
+      to={NAV_LINKS.EXPENSE.DETAILS(item.itemId)}
       className={styles.expense}>
       <div className={styles.leftColumn}>
         <span className={styles.expenseEmoji}>
@@ -44,7 +46,7 @@ const GroupExpense = ({ item, groupCode, groupCurrency }) => {
         )}
 
         <span className={styles.expenseInfo}>
-          {item.expenseDescription}
+          {item.description}
           {": "}
           <span className={styles.payer}> {payerName}</span>
         </span>
@@ -52,7 +54,7 @@ const GroupExpense = ({ item, groupCode, groupCurrency }) => {
 
       <div className={styles.rightColumn}>
         <div className={styles.expenseAmount}>
-          {item.expenseAmount.toFixed(2)}
+          {item.amount.toFixed(2)}
           {groupCurrency}
         </div>
       </div>

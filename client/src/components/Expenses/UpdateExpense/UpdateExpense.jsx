@@ -8,6 +8,8 @@ import { useGlobalError } from "../../../context/ErrorContext.jsx";
 import updateExpense from "../../../api/expenses/updateExpense";
 import { handleApiErrors } from "../../../utils/errorUtils";
 import STYLES from "../../../constants/stylesConstants";
+import COMMON_CONSTANTS from "../../../../../shared/constants/models/commonConstants.js";
+import EXPENSE_CONSTANTS from "../../../../../shared/constants/models/expenseConstants.js";
 import NAV_LINKS from "../../../constants/clientRouteLinks.js";
 
 import ExpenseDescriptionInput from "../ExpenseDescriptionInput/ExpenseDescriptionInput";
@@ -19,6 +21,8 @@ import styles from "./UpdateExpense.module.css";
 import debugLog from "../../../../../shared/utils/debug/debugLog.js";
 
 const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
+const { COMMON_FIELDS } = COMMON_CONSTANTS;
+const { EXPENSE_FIELDS } = EXPENSE_CONSTANTS;
 const buttonStyles = STYLES;
 
 const UpdateExpense = ({
@@ -33,10 +37,10 @@ const UpdateExpense = ({
 
   const { groupMembers } = useGroupContext();
 
-  const storedExpenseDescription = expenseInfo?.expenseDescription;
-  const storedExpenseAmount = expenseInfo?.expenseAmount;
-  const storedExpensePayer = expenseInfo?.expensePayer;
-  const storedBeneficiaries = expenseInfo?.expenseBeneficiaries;
+  const storedExpenseDescription = expenseInfo?.description;
+  const storedExpenseAmount = expenseInfo?.amount;
+  const storedExpensePayer = expenseInfo?.payer;
+  const storedBeneficiaries = expenseInfo?.beneficiaries;
 
   const [expenseDescription, setExpenseDescription] = useState(
     storedExpenseDescription,
@@ -54,22 +58,40 @@ const UpdateExpense = ({
     event.preventDefault();
     setError(null);
 
+    if (!expensePayer) {
+      showError(t("expenses-router-bad-request-error-missing-expense-payer"));
+      return;
+    }
+
+    if (!selectedBeneficiaries.length) {
+      showError(
+        t(
+          "expenses-router-bad-request-error-at-least-1-expense-beneficiary-is-required",
+        ),
+      );
+      return;
+    }
+
+    if (!expenseAmount) {
+      showError(
+        t("expenses-router-unprocessable-error-expense-amount-missing"),
+      );
+      return;
+    }
+
     try {
       const payload = {
-        expenseDescription,
-        expenseAmount,
-        groupCode,
-        expensePayerId: expensePayer?._id,
-        expenseBeneficiaryIds: selectedBeneficiaries.map(
-          (beneficiary) => beneficiary._id,
-        ),
-        storedExpensePayerId: storedExpensePayer?._id,
-        storedExpenseBeneficiaryIds: storedBeneficiaries?.map(
+        [COMMON_FIELDS.ID]: expenseId,
+        [COMMON_FIELDS.GROUP_CODE]: groupCode,
+        [EXPENSE_FIELDS.DESCRIPTION]: expenseDescription,
+        [EXPENSE_FIELDS.AMOUNT]: parseFloat(expenseAmount),
+        [EXPENSE_FIELDS.PAYER]: expensePayer._id,
+        [EXPENSE_FIELDS.BENEFICIARIES]: selectedBeneficiaries.map(
           (beneficiary) => beneficiary._id,
         ),
       };
 
-      await updateExpense(expenseId, payload);
+      await updateExpense(payload);
 
       navigate(navigateTo);
     } catch (err) {

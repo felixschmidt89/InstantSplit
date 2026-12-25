@@ -16,7 +16,7 @@ const updateExpense = (payload) => {
 
   const url = `/${EXPENSES.BASE}/${expenseId}`;
 
-  return apiPatch(url, updateData, {
+  return apiPatch(url, expenseData, {
     headers: {
       [HEADERS.GROUPCODE]: groupCode,
     },
