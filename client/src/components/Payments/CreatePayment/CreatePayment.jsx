@@ -7,7 +7,7 @@ import { Button } from "@mui/material";
 import styles from "./CreatePayment.module.css";
 import { useGroupContext } from "../../../context/GroupContext";
 import { useGlobalError } from "../../../context/ErrorContext.jsx";
-import TO from "../../../constants/clientRouteLinks";
+import NAV_LINKS from "../../../constants/clientRouteLinks";
 import STYLES from "../../../constants/stylesConstants";
 import emojiConstants from "../../../constants/emojiConstants";
 
@@ -20,7 +20,7 @@ import PaymentRecipientSelect from "../PaymentRecipientSelect/PaymentRecipientSe
 import RenderReactIcon from "../../RenderReactIcon/RenderReactIcon";
 import Emoji from "../../Emoji/Emoji.jsx";
 
-const { INSTANT_SPLIT } = TO;
+const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
 
 const CreatePayment = () => {
   const navigate = useNavigate();

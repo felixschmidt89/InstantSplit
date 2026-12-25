@@ -6,14 +6,14 @@ import useFetchGroupData from "../../hooks/useFetchGroupData.jsx";
 import HelmetMetaTagsNetlify from "../../components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify.jsx";
 import InAppNavigationBar from "../../components/InAppNavigation/InAppNavigationBar/InAppNavigationBar.jsx";
 import CLIENT_STATIC_ROUTES from "../../constants/clientStaticRoutesConstants.js";
-import TO from "../../constants/clientRouteLinks.js";
+import NAV_LINKS from "../../constants/clientRouteLinks.js";
 import Spinner from "../../components/Spinner/Spinner.jsx";
 import ChangeGroupCurrency from "../../components/GroupSettings/ChangeGroupCurrency/ChangeGroupCurrency.jsx";
 import ChangeDataPurgeSetting from "../../components/GroupSettings/ChangeDataPurgeSetting/ChangeDataPurgeSetting.jsx";
 import GroupCodeSecurity from "../../components/GroupSettings/GroupCodeSecurity/GroupCodeSecurity.jsx";
 
 const { CREATE_MEMBERS } = CLIENT_STATIC_ROUTES;
-const { INSTANT_SPLIT } = TO;
+const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
 
 const OnboardingGroupSettingsPage = () => {
   const { t } = useTranslation();

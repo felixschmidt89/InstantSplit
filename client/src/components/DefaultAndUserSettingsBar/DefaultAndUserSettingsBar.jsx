@@ -15,10 +15,12 @@ import useIsSlimDevice from "../../hooks/useIsSlimDevice";
 import { isWebShareSupported } from "../../utils/user";
 import useFetchGroupData from "../../hooks/useFetchGroupData";
 import addUserReactIconStyles from "../../constants/stylesConstants";
-import TO_GROUP_ACTIONS from "../../constants/clientRouteLinks.js";
+import NAV_LINKS from "../../constants/clientRouteLinks.js";
 import WebShareApiInvite from "../ShareGroupInvitation/WebShareApiInvite/WebShareApiInvite";
 import ReactIconNavigate from "../InAppNavigation/ReactIconNavigate/ReactIconNavigate";
 import InstantSplitLogo from "../InstantSplitLogo/InstantSplitLogo";
+
+const { GROUP, STATIC } = NAV_LINKS;
 
 const baseUrl = import.meta.env.VITE_REACT_APP_BASE_URL;
 
@@ -41,8 +43,8 @@ const DefaultAndUserSettingsBar = () => {
 
   const invitationLink =
     i18n.language === "de"
-      ? TO_GROUP_ACTIONS.JOIN_DE(group?.initialGroupName || "", activeGroupCode)
-      : TO_GROUP_ACTIONS.JOIN_EN(
+      ? GROUP.JOIN_DE(group?.initialGroupName || "", activeGroupCode)
+      : GROUP.JOIN_EN(
           group?.initialGroupName || "",
           activeGroupCode,
         );
@@ -114,7 +116,7 @@ const DefaultAndUserSettingsBar = () => {
                     translateX={isSlimDevice ? 0.5 : -0.3}
                     iconExplanationWidth={5}
                     iconExplanationTextAlignment='center'
-                    route={TO_GROUP_ACTIONS.SHARE(
+                    route={GROUP.SHARE(
                       group.initialGroupName,
                       activeGroupCode,
                     )}
@@ -164,7 +166,7 @@ const DefaultAndUserSettingsBar = () => {
                 containerWidth={isVerySlimDevice ? "6" : "7"}
                 explanationText={t("main-bar-tutorial-icon-text")}
                 iconExplanationWidth='8'
-                route={TO_GROUP_ACTIONS.TUTORIAL(
+                route={GROUP.TUTORIAL(
                   group?.initialGroupName,
                   activeGroupCode,
                 )}
@@ -180,7 +182,7 @@ const DefaultAndUserSettingsBar = () => {
                 containerWidth={isVerySlimDevice ? "6" : "7"}
                 explanationText={t("main-bar-manage-groups-icon-text")}
                 iconExplanationWidth='7'
-                route={TO.MANAGE_GROUPS}
+                route={STATIC.MANAGE_GROUPS}
                 iconSize={isVerySlimDevice ? 3 : 3.5}
                 iconScale={1}
                 translateY={0.1}
@@ -193,7 +195,7 @@ const DefaultAndUserSettingsBar = () => {
                 containerWidth={isVerySlimDevice ? "6" : "7"}
                 iconExplanationWidth='6'
                 explanationText={t("main-bar-leave-group-icon-text")}
-                route={TO_GROUP_ACTIONS.LEAVE(
+                route={GROUP.LEAVE(
                   group?.groupName,
                   activeGroupCode,
                 )}

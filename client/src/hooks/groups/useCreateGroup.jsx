@@ -40,7 +40,7 @@ const useCreateGroup = () => {
       setPreviousRouteInLocalStorage(currentPathname);
       setActiveGroupCode(groupCode);
 
-      navigate(MEMBERS.CREATE(groupCode));
+      navigate(MEMBERS.CREATE);
     } catch (error) {
       showError(error);
     }

@@ -8,7 +8,7 @@ import { useGlobalError } from "../../../context/ErrorContext.jsx";
 import updateExpense from "../../../api/expenses/updateExpense";
 import { handleApiErrors } from "../../../utils/errorUtils";
 import STYLES from "../../../constants/stylesConstants";
-import TO from "../../../constants/clientRouteLinks.js";
+import NAV_LINKS from "../../../constants/clientRouteLinks.js";
 
 import ExpenseDescriptionInput from "../ExpenseDescriptionInput/ExpenseDescriptionInput";
 import ExpenseAmountInput from "../ExpenseAmountInput/ExpenseAmountInput";
@@ -18,7 +18,7 @@ import ExpenseBeneficiariesInput from "../ExpenseBeneficiariesInput/ExpenseBenef
 import styles from "./UpdateExpense.module.css";
 import debugLog from "../../../../../shared/utils/debug/debugLog.js";
 
-const { INSTANT_SPLIT } = TO;
+const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
 const buttonStyles = STYLES;
 
 const UpdateExpense = ({

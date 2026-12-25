@@ -1,10 +1,9 @@
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import CLIENT_ROUTES from "../../constants/clientRouteLinks.js";
+import NAV_LINKS from "../../constants/clientRouteLinks.js";
 import styles from "./InstantSplitLogo.module.css";
 
-const TO = CLIENT_ROUTES;
-const { INSTANT_SPLIT } = TO;
+const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
 const LOGO_PATH = "/logo_coloured.svg";
 
 const InstantSplitLogo = ({ isLink = true }) => {

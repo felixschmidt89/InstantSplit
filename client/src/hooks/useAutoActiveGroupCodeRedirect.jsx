@@ -2,9 +2,9 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useGroupContext } from "../context/GroupContext";
 import { getFirstGroupCodeFromLocalStorage } from "../utils/localStorage";
-import TO from "../constants/clientRouteLinks.js";
+import NAV_LINKS from "../constants/clientRouteLinks.js";
 
-const { INSTANT_SPLIT } = TO;
+const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
 
 const useAutoActiveGroupCodeRedirect = () => {
   const navigate = useNavigate();

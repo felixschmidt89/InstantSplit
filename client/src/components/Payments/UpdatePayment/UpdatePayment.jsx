@@ -6,7 +6,7 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 import styles from "./UpdatePayment.module.css";
-import TO from "../../../constants/clientRouteLinks";
+import NAV_LINKS from "../../../constants/clientRouteLinks";
 import { useGroupContext } from "../../../context/GroupContext";
 import { useGlobalError } from "../../../context/ErrorContext.jsx";
 import API_URL from "../../../constants/apiConstants";
@@ -20,7 +20,7 @@ import PaymentRecipientSelect from "../PaymentRecipientSelect/PaymentRecipientSe
 import STYLES from "../../../constants/stylesConstants";
 import SYSTEM from "../../../../../shared/constants/system/systemConstants.js";
 
-const { INSTANT_SPLIT } = TO;
+const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
 const buttonStyles = STYLES;
 
 const UpdatePayment = ({ paymentDetails, navigateTo = INSTANT_SPLIT }) => {
