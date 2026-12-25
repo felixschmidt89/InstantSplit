@@ -2,13 +2,13 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useGlobalError } from "../../context/ErrorContext.jsx";
 import { submitOnEnter } from "../../utils/form/submitOnEnter.js";
-import TO from "../../constants/clientRouteLinks.js";
+import NAV_LINKS from "../../constants/clientRouteLinks.js";
 import FormSubmitButton from "../FormSubmitButton/FormSubmitButton.jsx";
 import styles from "./ChangeResourceName.module.css";
 import useUpdateResource from "../../hooks/useUpdateResource.jsx";
 import STYLES from "../../constants/stylesConstants.jsx";
 
-const { INSTANT_SPLIT } = TO.STATIC;
+const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
 const { sendFormSubmitButtonStyles } = STYLES;
 
 const ChangeResourceName = ({

@@ -6,11 +6,11 @@ import buttonStyles from "../../constants/stylesConstants";
 import useDeleteResource from "../../hooks/useDeleteResource";
 import ConfirmationModal from "../ConfirmationModal/ConfirmationModal";
 
-import TO from "../../constants/clientRouteLinks.js";
+import NAV_LINKS from "../../constants/clientRouteLinks.js";
 
 import styles from "./DeleteResource.module.css";
 
-const { INSTANT_SPLIT } = TO.STATIC;
+const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
 
 const DeleteResource = ({
   resourceId,

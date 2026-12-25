@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 
 import styles from "./InAppNavigationBar.module.css";
 
-import TO from "../../../constants/clientRouteLinks.js";
+import NAV_LINKS from "../../../constants/clientRouteLinks.js";
 
 import debugLog from "../../../../../shared/utils/debug/debugLog.js";
 import { useGroupContext } from "../../../context/GroupContext";
@@ -17,7 +17,7 @@ import getNestedPreviousRouteFromLocalStorage from "../../../utils/localStorage/
 import getPreviousRouteFromLocalStorage from "../../../utils/localStorage/getPreviousRouteFromLocalStorage.js";
 import InstantSplitLogo from "../../InstantSplitLogo/InstantSplitLogo";
 
-const { INSTANT_SPLIT } = TO.STATIC;
+const { INSTANT_SPLIT } = NAV_LINKS.STATIC;
 
 const InAppNavigationBar = ({
   back = false,
