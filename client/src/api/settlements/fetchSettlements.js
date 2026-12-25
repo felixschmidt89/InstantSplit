@@ -1,24 +1,19 @@
-import apiClient from "../axiosInstance.js";
-
+import apiGet from "../utils/apiGet.js";
+import buildGroupConfig from "../buildGroupConfig.js";
 import API_ROUTES from "../../../../shared/constants/api/apiRouteConstants.js";
-import LOG_LEVELS from "../../../../shared/constants/system/loggerConstants.js";
-import debugLog from "../../../../shared/utils/debug/debugLog.js";
+import COMMON_CONSTANTS from "../../../../shared/constants/models/commonConstants.js";
 
-const { LOG_ERROR } = LOG_LEVELS;
-const { BASE } = API_ROUTES.SETTLEMENTS;
+const { SETTLEMENTS } = API_ROUTES;
+const { COMMON_FIELDS } = COMMON_CONSTANTS;
 
-const fetchSettlements = async (groupCode) => {
-  try {
-    const { data } = await apiClient.get(`/${BASE}/${groupCode}`);
-    return data;
-  } catch (error) {
-    debugLog(
-      "Error fetching settlements",
-      { error: error.message, groupCode },
-      LOG_ERROR,
-    );
-    throw error;
-  }
+const fetchSettlements = (payload) => {
+  const { [COMMON_FIELDS.GROUP_CODE]: groupCode } = payload;
+
+  return apiGet(
+    `/${SETTLEMENTS.BASE}/${SETTLEMENTS.CALCULATE}`,
+    {},
+    buildGroupConfig(groupCode),
+  );
 };
 
 export default fetchSettlements;

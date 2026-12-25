@@ -2,7 +2,7 @@ const HOME = "/";
 const LEGAL_NOTICE = "/legal-notice";
 const TERMS_AND_CONDITIONS = "/terms-and-conditions";
 const INSTANT_SPLIT = "/instant-split";
-const SETTLE = "/settle";
+const SETTLE_EXPENSES = "/settle";
 const MANAGE_GROUPS = "/manage-groups";
 const GROUP_SETTINGS = "/group-settings";
 const LEAVE_GROUP = "/leave-group";
@@ -27,7 +27,7 @@ const CLIENT_STATIC_ROUTES = {
   LEGAL_NOTICE,
   TERMS_AND_CONDITIONS,
   INSTANT_SPLIT,
-  SETTLE,
+  SETTLE_EXPENSES,
   MANAGE_GROUPS,
   GROUP_SETTINGS,
   LEAVE_GROUP,

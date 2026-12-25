@@ -1,139 +1,69 @@
-import { useEffect, useState } from "react";
-
-import useHasGroupPersistedSettlements from "../../../hooks/useHasGroupPersistedSettlements.jsx";
-import useFetchUnsettledGroupMembers from "../../../hooks/useUnsettledGroupMembers.jsx";
-import useUpdateGroupHasPersistedSettlements from "../../../hooks/useUpdateGroupHasPersistedSettlements.jsx";
+import { useCallback, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 import fetchSettlements from "../../../api/settlements/fetchSettlements.js";
 import fetchGroupCurrency from "../../../api/groups/fetchGroupCurrency.js";
-
 import { useGroupContext } from "../../../context/GroupContext.jsx";
-import { useGlobalError } from "../../../context/ErrorContext.jsx";
-
 import useApi from "../../../hooks/api/useApi.jsx";
-
-import LOG_LEVELS from "../../../../../shared/constants/system/loggerConstants.js";
-import debugLog from "../../../../../shared/utils/debug/debugLog.js";
-
 import RenderSettlementPaymentSuggestions from "../RenderSettlementPaymentSuggestions/RenderSettlementPaymentSuggestions.jsx";
 import Spinner from "../../Spinner/Spinner.jsx";
 import ExpensesSettled from "../ExpensesSettled/ExpensesSettled.jsx";
 import ErrorDisplay from "../../ErrorDisplay/ErrorDisplay.jsx";
+import COMMON_CONSTANTS from "../../../../../shared/constants/models/commonConstants.js";
 
 import styles from "./SettleExpenses.module.css";
-import { groupUsersPerPositiveOrNegativeUserBalance } from "../../../utils/settlementUtils.jsx";
 
-const { ERROR, INFO } = LOG_LEVELS;
+const { COMMON_FIELDS } = COMMON_CONSTANTS;
 
 const SettleExpenses = () => {
-  const { activeGroupCode: groupCode } = useGroupContext();
-  const { showError } = useGlobalError();
+  const { t } = useTranslation();
+  const {
+    activeGroupCode: groupCode,
+    isFetched: areMembersFetched,
+    error: membersError,
+  } = useGroupContext();
 
   const {
     data: currencyData,
-    isFetched: groupCurrencyIsFetched,
+    error: currencyError,
     execute: executeFetchCurrency,
   } = useApi(fetchGroupCurrency);
 
   const {
-    hasPersistedSettlements,
-    isFetched: isPersistedOrderFetched,
-    error: persistedOrderError,
-  } = useHasGroupPersistedSettlements(groupCode);
+    data: settlementsData,
+    error: settlementsError,
+    execute: executeFetchSettlements,
+  } = useApi(fetchSettlements);
 
-  const {
-    unsettledUsers,
-    isLoading: isUnsettledUsersLoading,
-    error: unsettledUsersError,
-  } = useFetchUnsettledGroupMembers(groupCode);
+  const hasMembersError = Boolean(membersError && !areMembersFetched);
+  const hasError = Boolean(
+    currencyError || settlementsError || hasMembersError,
+  );
+  const isPageReady = Boolean(
+    currencyData && settlementsData && areMembersFetched,
+  );
 
-  const {
-    updateStatus: updatePersistedStatus,
-    error: updateStatusError,
-    isLoading: isUpdatingStatus,
-  } = useUpdateGroupHasPersistedSettlements();
-
-  const [displayError, setDisplayError] = useState(null);
-  const [fixedDebitorCreditorOrder, setFixedDebitorCreditorOrder] =
-    useState(null);
-  const [persistedSettlements, setPersistedSettlements] = useState([]);
-
-  const groupCurrency = currencyData?.currency || null;
-
-  const { positiveBalanceUsers, negativeBalanceUsers } =
-    groupUsersPerPositiveOrNegativeUserBalance(
-      unsettledUsers,
-      fixedDebitorCreditorOrder,
+  const loadSettlements = useCallback(() => {
+    executeFetchSettlements({ [COMMON_FIELDS.GROUP_CODE]: groupCode }).catch(
+      () => {},
     );
+  }, [groupCode, executeFetchSettlements]);
 
+  // Loads the currency and the settlements; a failure shows through the error state of useApi.
   useEffect(() => {
-    if (groupCode && !groupCurrencyIsFetched) {
-      executeFetchCurrency(groupCode).catch(showError);
-    }
-  }, [groupCode, groupCurrencyIsFetched, executeFetchCurrency, showError]);
+    if (!groupCode) return;
 
-  useEffect(() => {
-    if (isPersistedOrderFetched) {
-      setFixedDebitorCreditorOrder(hasPersistedSettlements);
-    }
-  }, [hasPersistedSettlements, isPersistedOrderFetched]);
+    executeFetchCurrency({ [COMMON_FIELDS.GROUP_CODE]: groupCode }).catch(
+      () => {},
+    );
+    loadSettlements();
+  }, [groupCode, executeFetchCurrency, loadSettlements]);
 
-  useEffect(() => {
-    if (persistedOrderError) setDisplayError(persistedOrderError);
-    if (unsettledUsersError) setDisplayError(unsettledUsersError);
-    if (updateStatusError) setDisplayError(updateStatusError);
-  }, [persistedOrderError, unsettledUsersError, updateStatusError]);
+  if (hasError) {
+    return <ErrorDisplay error={t("generic-error-message")} />;
+  }
 
-  useEffect(() => {
-    if (fixedDebitorCreditorOrder === true) {
-      const getPersistedSettlements = async () => {
-        try {
-          const data = await fetchSettlements(groupCode);
-          const settlements = data?.settlements || [];
-
-          setPersistedSettlements(settlements);
-
-          if (!settlements?.length) {
-            await updatePersistedStatus(groupCode, false);
-            setFixedDebitorCreditorOrder(false);
-            debugLog(
-              "No persisted settlements, set fixedDebitorCreditorOrder to false",
-              {},
-              INFO,
-            );
-          }
-        } catch (error) {
-          debugLog(
-            "Error fetching persisted settlements",
-            { error: error.message },
-            ERROR,
-          );
-
-          if (
-            error.response?.data?.message ===
-            "No settlements found for this group"
-          ) {
-            setPersistedSettlements([]);
-            await updatePersistedStatus(groupCode, false);
-            setFixedDebitorCreditorOrder(false);
-            debugLog(
-              "No settlements found, set fixedDebitorCreditorOrder to false",
-              {},
-              INFO,
-            );
-          } else {
-            setDisplayError(
-              error.response?.data?.message || "An error occurred",
-            );
-          }
-        }
-      };
-
-      getPersistedSettlements();
-    }
-  }, [fixedDebitorCreditorOrder, groupCode, updatePersistedStatus]);
-
-  if (isUnsettledUsersLoading || isUpdatingStatus) {
+  if (!isPageReady) {
     return (
       <div className={styles.spinner}>
         <Spinner />
@@ -141,25 +71,17 @@ const SettleExpenses = () => {
     );
   }
 
+  if (!settlementsData.settlements.length) {
+    return <ExpensesSettled />;
+  }
+
   return (
-    <div>
-      <div>
-        {unsettledUsers?.length && groupCurrencyIsFetched ? (
-          <div className={styles.container}>
-            <RenderSettlementPaymentSuggestions
-              fixedDebitorCreditorOrder={fixedDebitorCreditorOrder}
-              positiveBalanceUsers={positiveBalanceUsers}
-              negativeBalanceUsers={negativeBalanceUsers}
-              groupCurrency={groupCurrency}
-              groupCode={groupCode}
-              persistedSettlements={persistedSettlements}
-            />
-          </div>
-        ) : (
-          <ExpensesSettled />
-        )}
-      </div>
-      <ErrorDisplay error={displayError} />
+    <div className={styles.container}>
+      <RenderSettlementPaymentSuggestions
+        settlements={settlementsData.settlements}
+        groupCurrency={currencyData.currency}
+        onPaymentFail={loadSettlements}
+      />
     </div>
   );
 };

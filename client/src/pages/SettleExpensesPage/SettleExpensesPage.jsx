@@ -6,11 +6,14 @@ import HelmetMetaTagsNetlify from "../../components/HelmetMetaTagsNetlify/Helmet
 import SettleExpenses from "../../components/SettleExpenses/SettleExpenses/SettleExpenses";
 import InAppNavigationBar from "../../components/InAppNavigation/InAppNavigationBar/InAppNavigationBar";
 
+import { useGroupContext } from "../../context/GroupContext.jsx";
+
 // Styles
 import styles from "./SettleExpensesPage.module.css";
 
 function SettleExpensesPage() {
   const { t } = useTranslation();
+  const { activeGroupCode } = useGroupContext();
 
   return (
     <main>
@@ -18,7 +21,7 @@ function SettleExpensesPage() {
       <InAppNavigationBar back={true} />
       <div className={styles.container}>
         <h1>{t("settle-expenses-page-header")}</h1>
-        <SettleExpenses />
+        <SettleExpenses key={activeGroupCode} />
       </div>
     </main>
   );

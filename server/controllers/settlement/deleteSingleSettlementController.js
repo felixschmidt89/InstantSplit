@@ -1,30 +1,31 @@
-import Settlement from '../../models/Settlement.js';
-import COMMON from '../../../shared/constants/models/commonConstants.js';
-import LOG_LEVELS from '../../../shared/constants/system/loggerConstants.js';
-import debugLog from '../../../shared/utils/debug/debugLog.js';
+import { StatusCodes } from 'http-status-codes';
+import deleteSingleSettlementService from '../../services/settlement/deleteSingleSettlementService.js';
+import API_ROUTES from '../../../shared/constants/api/apiRouteConstants.js';
+import ERROR_CODES from '../../../shared/constants/system/errorConstants.js';
+import ApiError from '../../utils/errors/ApiError.js';
 
-const { COMMON_FIELDS } = COMMON;
-const { INFO } = LOG_LEVELS;
+const { NO_CONTENT, NOT_FOUND } = StatusCodes;
+const { SETTLEMENT_ID } = API_ROUTES.URL_PARAMS;
+const { SETTLEMENT_ERRORS } = ERROR_CODES;
 
-const deleteSingleSettlementService = async (groupCode, settlementId) => {
-  debugLog(
-    'Attempting to delete single settlement',
-    { settlementId, groupCode },
-    INFO,
-  );
+const deleteSingleSettlementController = async (req, res, next) => {
+  try {
+    const { groupCode } = req.context;
+    const { [SETTLEMENT_ID]: settlementId } = req.params;
 
-  const deletedSettlement = await Settlement.findOneAndDelete({
-    [COMMON_FIELDS.ID]: settlementId,
-    [COMMON_FIELDS.GROUP_CODE]: groupCode,
-  });
+    const isDeleted = await deleteSingleSettlementService(
+      groupCode,
+      settlementId,
+    );
 
-  const isDeleted = Boolean(deletedSettlement);
+    if (!isDeleted) {
+      throw new ApiError(NOT_FOUND, SETTLEMENT_ERRORS.NOT_FOUND);
+    }
 
-  if (isDeleted) {
-    debugLog('Settlement deleted successfully', { settlementId }, INFO);
+    return res.status(NO_CONTENT).send();
+  } catch (error) {
+    next(error);
   }
-
-  return isDeleted;
 };
 
-export default deleteSingleSettlementService;
+export default deleteSingleSettlementController;
