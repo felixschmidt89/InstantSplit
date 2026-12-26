@@ -1,9 +1,9 @@
 import prefixParamsWithColon from "./prefixParamsWithColon";
-import { ROUTE_PARAMS } from "../../../shared/constants/routeParams";
+import ROUTE_PARAMS from "../../../../shared/constants/api/routeParamConstants.js";
 import {
   MOCK_DATA,
   MOCK_STRINGS,
-} from "../../../shared/constants/testConstants";
+} from "../../../../shared/constants/test/testConstants.js";
 
 describe("prefixParamsWithColon", () => {
   const stringWithoutSlash = MOCK_STRINGS.WITHOUT_SLASHES[0].SLASHED;

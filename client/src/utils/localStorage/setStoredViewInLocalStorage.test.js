@@ -1,6 +1,6 @@
 import LOCAL_STORAGE_KEYS from "../../constants/localStorageConstants.js";
 
-import { VIEW_TYPES } from "../../constants/viewConstants.js";
+import VIEWS from "../../constants/viewConstants.js";
 import setLocalStorageKey from "./setLocalStorageKey.js";
 import setStoredViewInLocalStorage from "./setStoredViewInLocalStorage.js";
 
@@ -12,28 +12,28 @@ describe("setStoredViewInLocalStorage", () => {
   });
 
   it("should call setLocalStorageKey with the VIEW key and the modern HISTORY value", () => {
-    setStoredViewInLocalStorage(VIEW_TYPES.HISTORY);
+    setStoredViewInLocalStorage(VIEWS.HISTORY);
 
     expect(setLocalStorageKey).toHaveBeenCalledWith(
       LOCAL_STORAGE_KEYS.VIEW,
-      VIEW_TYPES.HISTORY,
+      VIEWS.HISTORY,
     );
   });
 
   it("should call setLocalStorageKey with the VIEW key and the modern BALANCES value", () => {
-    setStoredViewInLocalStorage(VIEW_TYPES.BALANCES);
+    setStoredViewInLocalStorage(VIEWS.BALANCES);
 
     expect(setLocalStorageKey).toHaveBeenCalledWith(
       LOCAL_STORAGE_KEYS.VIEW,
-      VIEW_TYPES.BALANCES,
+      VIEWS.BALANCES,
     );
   });
 
   it("should return the boolean status from the underlying storage utility", () => {
     setLocalStorageKey.mockReturnValue(true);
-    expect(setStoredViewInLocalStorage(VIEW_TYPES.HISTORY)).toBe(true);
+    expect(setStoredViewInLocalStorage(VIEWS.HISTORY)).toBe(true);
 
     setLocalStorageKey.mockReturnValue(false);
-    expect(setStoredViewInLocalStorage(VIEW_TYPES.BALANCES)).toBe(false);
+    expect(setStoredViewInLocalStorage(VIEWS.BALANCES)).toBe(false);
   });
 });
