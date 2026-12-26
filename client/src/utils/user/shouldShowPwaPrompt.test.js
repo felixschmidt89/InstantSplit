@@ -1,12 +1,14 @@
-import { PWA_PROMPT_RESHOW_THRESHOLD_MS } from "../../../../shared/constants/system/systemConstants";
+import SYSTEM from "../../../../shared/constants/system/systemConstants.js";
 import {
   MOCK_DATA,
   MOCK_TIME,
 } from "../../../../shared/constants/test/testConstants";
-import { getPwaCtaClosedFromLocalStorage } from "../localStorage";
+import getPwaCtaClosedFromLocalStorage from "../localStorage/getPwaCtaClosedFromLocalStorage.js";
 import { shouldShowPwaPrompt } from "./shouldShowPwaPrompt";
 
-jest.mock("../localStorage");
+jest.mock("../localStorage/getPwaCtaClosedFromLocalStorage.js");
+
+const { PWA_PROMPT_RESHOW_THRESHOLD_MS } = SYSTEM;
 
 describe("shouldShowPwaPrompt", () => {
   beforeEach(() => {
