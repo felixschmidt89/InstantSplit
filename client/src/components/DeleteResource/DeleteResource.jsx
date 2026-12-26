@@ -37,11 +37,9 @@ const DeleteResource = ({
 
       setIsConfirmationVisible(false);
       if (onDeleteResource) await onDeleteResource();
-    } catch (err) {
-      // TODO: Drop
-      if (import.meta.env.DEV) {
-        console.error("Deletion failed:", err);
-      }
+    } catch {
+      // The confirmation modal shows the error, also after a cancel while the delete ran.
+      setIsConfirmationVisible(true);
     }
   };
 

@@ -33,7 +33,8 @@ const DeleteGroupMemberBin = ({ memberId, groupMemberName }) => {
       await deleteResource();
       handleHideConfirmation();
     } catch {
-      // The open confirmation modal shows the error from useDeleteResource.
+      // The confirmation modal shows the error, also after a cancel while the delete ran.
+      setShouldShowConfirmationModal(true);
     }
   };
 
