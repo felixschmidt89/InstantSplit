@@ -50,6 +50,7 @@ export const ErrorProvider = ({ children }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components -- the hook belongs to this provider
 export const useGlobalError = () => {
   const context = useContext(ErrorContext);
   if (!context) {

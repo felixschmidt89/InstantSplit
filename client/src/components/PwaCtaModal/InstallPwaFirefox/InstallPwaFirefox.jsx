@@ -1,5 +1,4 @@
 // React and Third-Party Libraries
-import React from "react";
 import { HiDotsVertical } from "react-icons/hi";
 import { MdInstallMobile } from "react-icons/md";
 import { useTranslation } from "react-i18next";

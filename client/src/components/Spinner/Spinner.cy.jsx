@@ -1,4 +1,3 @@
-import React from "react";
 import Spinner from "./Spinner";
 import { mount } from "cypress/react18";
 

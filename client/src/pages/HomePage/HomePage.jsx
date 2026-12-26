@@ -1,4 +1,3 @@
-import React from "react";
 import { useTranslation } from "react-i18next";
 import HelmetMetaTagsNetlify from "../../components/HelmetMetaTagsNetlify/HelmetMetaTagsNetlify";
 import InstantSplitIntroSection from "../../components/Home/InstantSplitIntroSection/InstantSplitIntroSection";

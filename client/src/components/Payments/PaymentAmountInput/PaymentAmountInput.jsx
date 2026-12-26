@@ -1,5 +1,5 @@
 // React and Third-Party Libraries
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 // Constants and Utils

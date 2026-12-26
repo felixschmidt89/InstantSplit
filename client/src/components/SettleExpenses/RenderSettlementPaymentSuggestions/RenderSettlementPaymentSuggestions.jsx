@@ -1,5 +1,5 @@
 // React and Third-Party Libraries
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { IoArrowForwardOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 
