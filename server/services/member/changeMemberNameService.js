@@ -29,7 +29,7 @@ const changeMemberNameService = async (memberData) => {
       [COMMON_FIELDS.GROUP_CODE]: groupCode,
     },
     { $set: { [MEMBER_FIELDS.NAME]: sanitizedName } },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   ).lean();
 
   if (!updatedMember) {

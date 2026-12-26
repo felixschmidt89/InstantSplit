@@ -95,7 +95,7 @@ const updateExpenseService = async (expenseId, groupCode, updateData) => {
       [EXPENSE_FIELDS.PAYER]: newPayerId,
       [EXPENSE_FIELDS.BENEFICIARIES]: newBeneficiaryIds,
     },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   );
   await Promise.all(memberUpdateOperations);
 

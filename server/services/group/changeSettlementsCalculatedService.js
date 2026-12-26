@@ -17,7 +17,7 @@ const changeSettlementsCalculatedService = async (
   const updatedGroup = await Group.findOneAndUpdate(
     { [COMMON_FIELDS.GROUP_CODE]: groupCode },
     { [GROUP_FIELDS.SETTLEMENTS_CALCULATED]: settlementsCalculated },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   ).lean();
 
   if (!updatedGroup) {

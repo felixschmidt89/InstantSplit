@@ -16,7 +16,7 @@ const setGroupSettlementsCalculated = async (groupCode, isCalculated) => {
   return await Group.findOneAndUpdate(
     query,
     { $set: { [GROUP_FIELDS.SETTLEMENTS_CALCULATED]: isCalculated } },
-    { new: true },
+    { returnDocument: 'after' },
   ).lean();
 };
 
