@@ -744,7 +744,6 @@ InstantSpilt
 │       │   └── getPurgeCronScheduleInOneMinute.js
 │       ├── database
 │       │   ├── extractAggregationTotal.js
-│       │   ├── getMongooseSortOrder.js
 │       │   ├── isGroupCodeUnique.js
 │       │   └── setGroupSettlementsCalculated.js
 │       ├── errors
