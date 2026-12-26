@@ -1,5 +1,7 @@
-import PWA_PROMPT_RESHOW_THRESHOLD_MS from "../../../../shared/constants/system/systemConstants";
+import SYSTEM from "../../../../shared/constants/system/systemConstants.js";
 import getPwaCtaClosedFromLocalStorage from "../localStorage/getPwaCtaClosedFromLocalStorage.js";
+
+const { PWA_PROMPT_RESHOW_THRESHOLD_MS } = SYSTEM;
 
 export const shouldShowPwaPrompt = () => {
   const lastPwaPromptClosure = getPwaCtaClosedFromLocalStorage();
