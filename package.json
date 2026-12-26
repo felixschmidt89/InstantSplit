@@ -13,7 +13,8 @@
     "test:server": "npm test --workspace=server",
     "tree": "npx tree-node-cli -I 'node_modules|.git' > docs/repository-structure.md",
     "clean:install": "rm -rf node_modules package-lock.json client/node_modules client/package-lock.json server/node_modules server/package-lock.json && npm install && npm audit",
-    "update-lock": "npm install --package-lock-only"
+    "update-lock": "npm install --package-lock-only",
+    "commit-check": "npm run lint --workspace=client"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"
