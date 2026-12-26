@@ -71,7 +71,6 @@ const PaymentDetailsPage = () => {
           <RenderPaymentDetails
             groupCode={groupCode}
             paymentInfo={paymentInfo}
-            groupCurrency={groupCurrency}
           />
           <RenderResourceCreated
             createdAt={paymentInfo.createdAt}

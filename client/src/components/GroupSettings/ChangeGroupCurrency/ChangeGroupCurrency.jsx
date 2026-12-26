@@ -28,7 +28,6 @@ const ChangeGroupCurrency = ({ groupCurrency, groupCode }) => {
     selectedCurrency: groupCurrency,
     storedCurrency: groupCurrency,
   });
-  const [error, setError] = useState(null);
 
   const storedCurrencyLabel = findCurrencyLabel(currency.storedCurrency);
 
@@ -39,7 +38,6 @@ const ChangeGroupCurrency = ({ groupCurrency, groupCode }) => {
 
   const handleFormSubmit = async (e) => {
     if (e) e.preventDefault();
-    setError(null);
 
     try {
       const response = await changeGroupCurrency({
@@ -53,9 +51,7 @@ const ChangeGroupCurrency = ({ groupCurrency, groupCode }) => {
       }));
       devLog("Group currency updated:", response);
     } catch (apiError) {
-      const errorMessage = t("generic-error-message");
-      setError(errorMessage);
-      showError(errorMessage);
+      showError(t("generic-error-message"));
       devLog("Error updating group currency:", apiError);
     }
   };

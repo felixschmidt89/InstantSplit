@@ -1,5 +1,4 @@
 // React and Third-Party Libraries
-import React from "react";
 
 // Components
 import { IoAddCircleOutline } from "react-icons/io5";

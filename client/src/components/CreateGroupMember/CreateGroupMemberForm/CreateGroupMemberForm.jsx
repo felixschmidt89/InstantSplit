@@ -26,7 +26,7 @@ const CreateGroupMemberForm = () => {
   const { refreshGroupMembers, activeGroupCode: groupCode } = useGroupContext();
 
   const [userName, setUserName] = useState("");
-  const [error, setError] = useState(null);
+  const [, setError] = useState(null);
 
   const handleFormSubmit = async (event) => {
     event.preventDefault();

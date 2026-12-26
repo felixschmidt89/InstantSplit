@@ -26,7 +26,7 @@ const GroupMemberNames = ({ isInAppGroupCreation }) => {
   } = useGroupContext();
 
   const showSpinner = Boolean(isLoading || (!isFetched && groupCode));
-  const hasNoMembers = !Boolean(groupMembers?.length);
+  const hasNoMembers = !groupMembers?.length;
 
   useEffect(() => {
     if (contextError) {

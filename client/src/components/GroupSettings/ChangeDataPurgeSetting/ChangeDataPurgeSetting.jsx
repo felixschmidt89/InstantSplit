@@ -15,7 +15,6 @@ const ChangeDataPurgeSetting = ({ groupCode, dataPurgeEnabled }) => {
 
   const { execute, isLoading } = useApi(changeDataPurgeSetting);
 
-  const [error, setError] = useState(null);
   const [isActive, setIsActive] = useState(dataPurgeEnabled);
 
   const handleToggleClick = async () => {
@@ -31,10 +30,8 @@ const ChangeDataPurgeSetting = ({ groupCode, dataPurgeEnabled }) => {
 
       setIsActive(updatedIsActive);
     } catch (apiError) {
-      const errorMessage = t("generic-error-message");
-      setError(errorMessage);
       devLog("Error updating inactive group data purge setting:", apiError);
-      showError(errorMessage);
+      showError(t("generic-error-message"));
     }
   };
 

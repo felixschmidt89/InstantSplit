@@ -52,7 +52,7 @@ const UpdateExpense = ({
   );
 
   const [hasFormChanged, setHasFormChanged] = useState(false);
-  const [error, setError] = useState(null);
+  const [, setError] = useState(null);
 
   const handleFormSubmit = async (event) => {
     event.preventDefault();

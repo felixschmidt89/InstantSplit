@@ -45,7 +45,7 @@ const UpdatePayment = ({ paymentDetails, navigateTo = INSTANT_SPLIT }) => {
     storedPaymentRecipientId,
   );
   const [formChanged, setFormChanged] = useState(false);
-  const [error, setError] = useState(null);
+  const [, setError] = useState(null);
 
   const isSubmitButtonVisible =
     formChanged &&

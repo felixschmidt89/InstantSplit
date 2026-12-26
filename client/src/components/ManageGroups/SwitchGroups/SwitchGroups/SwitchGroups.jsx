@@ -1,4 +1,3 @@
-import React from "react";
 import { useTranslation } from "react-i18next";
 import ErrorDisplay from "../../../ErrorDisplay/ErrorDisplay";
 import styles from "./SwitchGroups.module.css";

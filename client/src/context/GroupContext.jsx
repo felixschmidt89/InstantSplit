@@ -46,7 +46,7 @@ export const GroupProvider = ({ children }) => {
   }, [groupMembers]);
 
   const getFirstAvailableGroupCode = useCallback(() => {
-    return Boolean(storedGroupCodes?.length) ? storedGroupCodes[0] : null;
+    return storedGroupCodes?.length ? storedGroupCodes[0] : null;
   }, [storedGroupCodes]);
 
   const setActiveGroupCode = useCallback((newCode) => {
@@ -154,6 +154,7 @@ export const GroupProvider = ({ children }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components -- the hook belongs to this provider
 export const useGroupContext = () => {
   const context = useContext(GroupContext);
   if (!context) {

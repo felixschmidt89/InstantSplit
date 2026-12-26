@@ -1,5 +1,4 @@
 // React and Third-Party Libraries
-import React from "react";
 import { MdEdit } from "react-icons/md";
 
 // Styles
