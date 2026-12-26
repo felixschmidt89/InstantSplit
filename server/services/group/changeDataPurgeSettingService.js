@@ -14,7 +14,7 @@ const changeDataPurgeSettingService = async (groupCode, dataPurgeEnabled) => {
   const updatedGroup = await Group.findOneAndUpdate(
     { [COMMON_FIELDS.GROUP_CODE]: groupCode },
     { [GROUP_FIELDS.DATA_PURGE_ENABLED]: dataPurgeEnabled },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   ).lean();
 
   if (!updatedGroup) {

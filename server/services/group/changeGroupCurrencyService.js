@@ -14,7 +14,7 @@ const changeGroupCurrencyService = async (groupCode, currency) => {
   const updatedGroup = await Group.findOneAndUpdate(
     { [COMMON_FIELDS.GROUP_CODE]: groupCode },
     { $set: { [GROUP_FIELDS.CURRENCY]: currency } },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   ).lean();
 
   if (!updatedGroup) {

@@ -14,7 +14,7 @@ const changeGroupNameService = async ({ groupCode, name = '' }) => {
   const updatedGroup = await Group.findOneAndUpdate(
     { [COMMON_FIELDS.GROUP_CODE]: groupCode },
     { [GROUP_FIELDS.NAME]: name },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   ).lean();
 
   if (!updatedGroup) {

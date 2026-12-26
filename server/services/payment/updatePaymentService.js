@@ -11,7 +11,7 @@ const updatePaymentService = async (paymentId, updateData) => {
   const updatedPayment = await Payment.findByIdAndUpdate(
     paymentId,
     updateData,
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   );
 
   const affectedIds = [
